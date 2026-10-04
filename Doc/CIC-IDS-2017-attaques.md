@@ -1,6 +1,8 @@
 # Types d'attaques de CIC-IDS-2017
 
-Les comptes ci-dessous suivent le nettoyage de `read_csv.py`. Ce script lit chaque ligne des huit fichiers CSV de `data/CIC-IDS-2017` (2 830 743 lignes), puis retire les lignes qui contiennent une valeur infinie ou une valeur manquante. Ce retrait enlève 2 867 lignes. Le tableau compte les 2 827 876 lignes qui restent.
+Les comptes ci-dessous suivent le retrait des valeurs invalides fait par `build_dataset.py`. Ce script lit chaque ligne des huit fichiers CSV de `data/CIC-IDS-2017` (2 830 743 lignes), puis retire les lignes qui contiennent une valeur infinie ou une valeur manquante. Ce retrait enlève 2 867 lignes. Le tableau compte les 2 827 876 lignes qui restent.
+
+`build_dataset.py` retire ensuite les lignes en double. Les comptes du tableau datent d'avant ce retrait : ils sont donc plus élevés que ceux de la table `logs`. Le script affiche les comptes à jour à la fin de son exécution.
 
 | Étiquette | Flux |
 | --- | ---: |
@@ -14,10 +16,10 @@ Les comptes ci-dessous suivent le nettoyage de `read_csv.py`. Ce script lit chaq
 | DoS slowloris | 5 796 |
 | DoS Slowhttptest | 5 499 |
 | Bot | 1 956 |
-| Web Attack – Brute Force | 1 507 |
-| Web Attack – XSS | 652 |
+| Web Attack - Brute Force | 1 507 |
+| Web Attack - XSS | 652 |
 | Infiltration | 36 |
-| Web Attack – Sql Injection | 21 |
+| Web Attack - Sql Injection | 21 |
 | Heartbleed | 11 |
 
 Période de capture : du lundi 3 juillet 2017 à 9 h au vendredi 7 juillet 2017 à 17 h. Le lundi ne contient que du trafic bénin. Les attaques ont lieu le mardi, le mercredi, le jeudi et le vendredi [1].

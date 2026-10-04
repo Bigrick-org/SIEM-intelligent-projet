@@ -51,7 +51,27 @@ Le script lit chaque CSV de `data/CIC-IDS-2017`. Il affiche le nombre de valeurs
 Depuis un terminal dans VS Code, exécuter :
 
 ```
-python read_csv.py
+python build_dataset.py
 ```
 
-Le script lit chaque CSV de `data/CIC-IDS-2017`. Il retire les lignes qui ont des valeurs invalides (-inf, inf, nan). Ensuite il retire les colonnes listées dans `Doc/CIC-IDS-2017-pertinence-colonnes.md` et écrit chaque ligne dans la table `logs` de `data/cic_ids_2017.sqlite` et dans `data/cic_ids_2017_nettoye.csv`.
+Le script lit chaque CSV de `data/CIC-IDS-2017`. Il retire les lignes qui ont des valeurs invalides (-inf, inf, nan), normalise les étiquettes, retire les colonnes listées dans `Doc/CIC-IDS-2017-pertinence-colonnes.md`, puis retire les lignes en double. Il écrit le résultat dans la table `logs` de `data/cic_ids_2017.sqlite` et dans `data/cic_ids_2017_nettoye.csv`.
+
+Les étapes et leurs raisons sont dans `Doc/nettoyage-et-evaluation.md`.
+
+## Découper les données pour l'entraînement
+
+Une fois la table `logs` construite, exécuter :
+
+```
+python split_dataset.py
+```
+
+Le script affiche le nombre de lignes de chaque classe dans l'ensemble d'entraînement et dans l'ensemble de test. Il n'écrit aucun fichier.
+
+Un script qui entraîne ou évalue un modèle obtient ce même découpage avec `load_train_test()` :
+
+```python
+from split_dataset import load_train_test
+
+X_train, X_test, y_train, y_test = load_train_test()
+```

@@ -1,8 +1,12 @@
 '''
+Build the cleaned CIC-IDS-2017 dataset from the raw CSV files.
+
+The cleaning steps are described in Doc/nettoyage-et-evaluation.md.
+
 Reference : Attack Detection with CIC-IDS-2017
             https://www.kaggle.com/code/piyush295/attack-detection-with-cic-ids-2017
 
-''' 
+'''
 
 import sqlite3
 from pathlib import Path
@@ -36,7 +40,28 @@ IRRELEVANT_COLUMNS = [
 ]
 
 def find_files(data_dir):
-    return sorted(data_dir.glob("*.csv"))
+    return sorted(Path(data_dir).glob("*.csv"))
+
+def read_raw_csv(file):
+    """
+    Read one raw CSV file and strip the spaces around the column names
+    """
+    data = pd.read_csv(file, low_memory=False)
+    data.columns = data.columns.str.strip()
+    return data
+
+def drop_invalid_rows(df):
+    """
+    Drop the rows that contain inf, -inf or NaN
+    """
+    return df.replace([np.inf, -np.inf], np.nan).dropna()
+
+def normalize_labels(labels):
+    """
+    Strip the spaces around each label and replace the unreadable character
+    of the Web Attack labels by a hyphen: "Web Attack - Brute Force"
+    """
+    return labels.str.strip().str.replace(r"\s*[^\x00-\x7F]+\s*", " - ", regex=True)
 
 def drop_irrelevant_columns(df):
     """
@@ -71,50 +96,33 @@ def save_to_csv(df, csv_path=CSV_PATH):
     print(f"Saved {len(df)} rows to {csv_path}")
 
 def read_all_csv(data_dir=DATA_DIR):
-    files = find_files(DATA_DIR)
+    files = find_files(data_dir)
     if not files:
         raise FileNotFoundError(f"No CSV files in {data_dir}")
 
-    frames = []
-    for file in files:
-        data = pd.read_csv(file, low_memory=False)
-        data.columns = data.columns.str.strip()
-        frames.append(data)
-    # Assemble all the frames into a single DataFrame
-    df = pd.concat(frames, ignore_index=True)
+    # Assemble all the files into a single DataFrame
+    df = pd.concat([read_raw_csv(file) for file in files], ignore_index=True)
+    print(f"Raw rows: {len(df)}")
 
-    # 0: no inf, -inf, or NaN in the row. 1: at least one cell has one of those.
-    # Checked before columns are dropped, so a bad value in a dropped column still counts.
-    '''
-    numeric = df.select_dtypes(include="number")
-    invalid = np.zeros(len(df), dtype=bool)
-    if not numeric.empty:
-        values = numeric.to_numpy(dtype=np.float64, na_value=np.nan)
-        invalid |= ~np.isfinite(values).all(axis=1)
-    other = df.select_dtypes(exclude="number")
-    if not other.empty:
-        invalid |= other.isna().any(axis=1).to_numpy()
-    df["has_invalid"] = invalid.astype(np.int8)
-    print(f"Number of invalid rows: {(df['has_invalid'] == 1).sum()}")
+    before = len(df)
+    df = drop_invalid_rows(df)
+    print(f"Rows with inf or NaN removed: {before - len(df)}")
 
-    # SQLite cannot store infinity. Replace it with missing after the tag is set.
-    df = df.replace([np.inf, -np.inf], np.nan)
-    '''
-    # Replace infinity and NaN with NaN and drop rows with NaN
-    df = df.replace([np.inf, -np.inf], np.nan).dropna()
-
-    # Take column Label which indicates the class, convert each value to text and
-    # remove spaces at the beginning and end of each text. Leave a missing label missing.
-    labels = df["Label"]
-    df["Label"] = labels.astype(str).str.strip().where(labels.notna(), labels)
+    df["Label"] = normalize_labels(df["Label"])
     df = drop_irrelevant_columns(df)
+
+    # Identical flows would end up in both the training set and the test set.
+    # Checked after columns are dropped, so two rows that only differed in a dropped column count.
+    before = len(df)
+    df = df.drop_duplicates(ignore_index=True)
+    print(f"Duplicate rows removed: {before - len(df)}")
 
     total = len(df)
     print("\nAttack types present:")
     for attack, nb in df["Label"].value_counts().items():
         percentage = (nb / total) * 100
         print(f"{attack}: {nb} on {total} ({percentage:.2f} %)")
-    
+
     return df
 
 if __name__ == "__main__":
