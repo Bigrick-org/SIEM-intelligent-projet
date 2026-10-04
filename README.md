@@ -54,6 +54,33 @@ Depuis un terminal dans VS Code, exécuter :
 python build_dataset.py
 ```
 
+Le script lit chaque CSV de `data/CIC-IDS-2017`. Il retire les lignes qui ont des valeurs invalides (-inf, inf, nan). Ensuite il retire les colonnes listées dans `Doc/CIC-IDS-2017-pertinence-colonnes.md` et écrit chaque ligne dans la table `logs` de `data/cic_ids_2017.sqlite` et dans `data/cic_ids_2017_nettoye.csv`.
+
+## Lancer l'application web
+
+L'application a deux parties : une API en Python (`backend/`) et une interface en React (`frontend/`). L'interface a besoin de [Node.js](https://nodejs.org) 20.19 ou plus récent.
+
+Le détecteur n'existe pas encore. Pour avoir des alertes à afficher, remplir la table avec des alertes d'exemple (une seule fois) :
+
+```
+python -m backend.seed_alerts
+```
+
+Lancer l'API dans un premier terminal :
+
+```
+uvicorn backend.main:app --reload
+```
+
+Lancer l'interface dans un second terminal :
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Ouvrir http://localhost:5173. Les points d'accès de l'API sont décrits dans `Doc/api.md`.
 Le script lit chaque CSV de `data/CIC-IDS-2017`. Il retire les lignes qui ont des valeurs invalides (-inf, inf, nan), normalise les étiquettes, retire les colonnes listées dans `Doc/CIC-IDS-2017-pertinence-colonnes.md`, puis retire les lignes en double. Il écrit le résultat dans la table `logs` de `data/cic_ids_2017.sqlite` et dans `data/cic_ids_2017_nettoye.csv`.
 
 Les étapes et leurs raisons sont dans `Doc/nettoyage-et-evaluation.md`.

@@ -47,12 +47,14 @@ Le curseur du terminal commence alors par `(.venv)`. `python` et `pip` sont ceux
 Chaque ligne est un paquet et la version qui a été installée :
 
 ```text
+fastapi==0.142.2
 numpy==2.5.3
 pandas==3.0.6
 scikit-learn==1.9.1
+uvicorn==0.54.0
 ```
 
-`numpy` repère les valeurs infinies et manquantes. `pandas` lit les fichiers CSV. `scikit-learn` entraîne et charge le détecteur de menaces.
+`numpy` repère les valeurs infinies et manquantes. `pandas` lit les fichiers CSV. `scikit-learn` entraîne et charge le détecteur de menaces. `fastapi` et `uvicorn` servent l'API de l'application web.
 
 ## Installer ce que le fichier liste
 
