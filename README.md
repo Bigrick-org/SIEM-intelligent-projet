@@ -10,9 +10,31 @@ cd SIEM-intelligent-projet
 
 ## Configurer l'interpréteur Python
 
-Créer `.venv` avec Python 3.12. Les étapes sont dans `doc/python-environnement.md`.
+Créer `.venv` avec Python 3.12, puis installer les paquets de `requirements.txt`. Les étapes sont dans `Doc/python-environnement.md`.
 
 Une fois la configuration terminée, la vérifier en ouvrant dans VSCode un nouveau terminal : le curseur doit contenir au début `(.venv)`.
+
+## Télécharger le jeu de données
+
+Les données ne sont pas dans le dépôt. Le dossier `data/` est ignoré par Git : chaque membre télécharge les CSV bruts et génère les fichiers nettoyés sur sa machine.
+
+1. Ouvrir la page du jeu de données CIC-IDS-2017 : https://www.unb.ca/cic/datasets/ids-2017.html
+2. Télécharger l'archive `MachineLearningCSV.zip`.
+3. Extraire les huit fichiers CSV dans `data/CIC-IDS-2017/`.
+
+Le dossier doit contenir :
+
+```
+data/CIC-IDS-2017/
+    Monday-WorkingHours.pcap_ISCX.csv
+    Tuesday-WorkingHours.pcap_ISCX.csv
+    Wednesday-workingHours.pcap_ISCX.csv
+    Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv
+    Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv
+    Friday-WorkingHours-Morning.pcap_ISCX.csv
+    Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv
+    Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+```
 
 ## Lancer la vérification des caractéristiques
 
@@ -22,7 +44,7 @@ Depuis un terminal dans VS Code, exécuter :
 python analyze_feature_relevance.py
 ```
 
-Le script lit chaque CSV de `data/CIC-IDS-2017`. Il affiche le nombre de valeurs distinctes des colonnes à faible variation, et le nombre de lignes qui diffèrent dans les paires de colonnes qui semblent redondantes. Ces comptes sont exposés dans `doc/CIC-IDS-2017-pertinence-colonnes.md`.
+Le script lit chaque CSV de `data/CIC-IDS-2017`. Il affiche le nombre de valeurs distinctes des colonnes à faible variation, et le nombre de lignes qui diffèrent dans les paires de colonnes qui semblent redondantes. Ces comptes sont exposés dans `Doc/CIC-IDS-2017-pertinence-colonnes.md`.
 
 ## Construire la table de logs SQLite
 
@@ -32,4 +54,4 @@ Depuis un terminal dans VS Code, exécuter :
 python read_csv.py
 ```
 
-Le script lit chaque CSV de `data/CIC-IDS-2017`. Il retire les lignes qui ont des valeurs invalides (-inf, inf,nan). Ensuite il retire les colonnes listées dans `doc/CIC-IDS-2017-pertinence-colonnes.md` et écrit chaque ligne dans la table `logs` de `data/cic_ids_2017.sqlite` et dans `data/cic_ids_2017.csv`.
+Le script lit chaque CSV de `data/CIC-IDS-2017`. Il retire les lignes qui ont des valeurs invalides (-inf, inf, nan). Ensuite il retire les colonnes listées dans `Doc/CIC-IDS-2017-pertinence-colonnes.md` et écrit chaque ligne dans la table `logs` de `data/cic_ids_2017.sqlite` et dans `data/cic_ids_2017_nettoye.csv`.

@@ -81,7 +81,7 @@ Retirer les 13 colonnes listées à la fin de cette note. La même liste en marq
 
 ## Notes liées
 
-Les descriptions des attaques et le calendrier quotidien sont dans `CIC-IDS-2017-attaques.md`. Les définitions des colonnes sont dans `CIC-IDS-2017-definition-colones.md`.
+Les descriptions des attaques et le calendrier quotidien sont dans `CIC-IDS-2017-attaques.md`. Les définitions des colonnes sont dans `CIC-IDS-2017-definition-colonnes.md`.
 
 ## Colonnes à retirer
 

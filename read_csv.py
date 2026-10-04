@@ -18,7 +18,7 @@ CSV_PATH = BASE_DIR / "data" / "cic_ids_2017_nettoye.csv"
 TABLE_NAME = "logs"
 
 # The 13 columns the feature-relevance note says to drop.
-# See CIC-IDS-2017-feature-relevance.md.
+# See Doc/CIC-IDS-2017-pertinence-colonnes.md.
 IRRELEVANT_COLUMNS = [
     "Bwd PSH Flags",
     "Bwd URG Flags",

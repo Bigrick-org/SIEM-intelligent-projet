@@ -1,6 +1,6 @@
 """Find constant and duplicate columns in the CIC-IDS-2017 CSV files.
 
-The numbers in CIC-IDS-2017-feature-relevance.md come from this script.
+The numbers in Doc/CIC-IDS-2017-pertinence-colonnes.md come from this script.
 It reads every CSV in data/CIC-IDS-2017, replaces infinity with a missing
 value, then reports:
 
@@ -15,7 +15,7 @@ import pandas as pd
 
 DATA_DIR = Path("data") / "CIC-IDS-2017"
 
-# Columns compared because the feature list describes them as the same quantity (see CIC-IDS-2017-column-definitions.md)
+# Columns compared because the feature list describes them as the same quantity (see Doc/CIC-IDS-2017-definition-colonnes.md)
 EQUAL_PAIRS = [
     ("Fwd Header Length", "Fwd Header Length.1"),
     ("Subflow Fwd Packets", "Total Fwd Packets"),
