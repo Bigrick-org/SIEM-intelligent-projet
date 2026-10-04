@@ -12,6 +12,8 @@ Les huit fichiers de ce projet ont la disposition suivante : 79 colonnes, de Des
 
 La cellule Définition est la traduction française de la description copiée du fichier ReadMe de CICFlowMeter [2]. Une cellule vide n'a pas de description dans cette liste. `Destination Port` et `Label` sont vides pour cette raison.
 
+Trois définitions s'écartent du ReadMe, parce que celui-ci contient des erreurs. Il inverse les descriptions de `Flow Bytes/s` et de `Flow Packets/s`, et il donne à `Avg Bwd Segment Size` la description d'une colonne de débit en masse. Le tableau donne la définition qui correspond au nom de la colonne.
+
 | N° | Colonne | Définition |
 | ---: | --- | --- |
 | 1 | Destination Port | |
@@ -28,8 +30,8 @@ La cellule Définition est la traduction française de la description copiée du
 | 12 | Bwd Packet Length Min | Taille minimale d'un paquet dans le sens retour [2]. |
 | 13 | Bwd Packet Length Mean | Taille moyenne d'un paquet dans le sens retour [2]. |
 | 14 | Bwd Packet Length Std | Écart-type de la taille des paquets dans le sens retour [2]. |
-| 15 | Flow Bytes/s | Nombre de paquets du flux par seconde [2]. |
-| 16 | Flow Packets/s | Nombre d'octets du flux par seconde [2]. |
+| 15 | Flow Bytes/s | Nombre d'octets du flux par seconde [2]. |
+| 16 | Flow Packets/s | Nombre de paquets du flux par seconde [2]. |
 | 17 | Flow IAT Mean | Temps moyen entre deux paquets envoyés dans le flux [2]. |
 | 18 | Flow IAT Std | Écart-type du temps entre deux paquets envoyés dans le flux [2]. |
 | 19 | Flow IAT Max | Temps maximal entre deux paquets envoyés dans le flux [2]. |
@@ -68,7 +70,7 @@ La cellule Définition est la traduction française de la description copiée du
 | 52 | Down/Up Ratio | Ratio téléchargement et envoi [2]. |
 | 53 | Average Packet Size | Taille moyenne d'un paquet [2]. |
 | 54 | Avg Fwd Segment Size | Taille moyenne observée dans le sens aller [2]. |
-| 55 | Avg Bwd Segment Size | Nombre moyen d'octets du débit en masse dans le sens retour [2]. |
+| 55 | Avg Bwd Segment Size | Taille moyenne observée dans le sens retour [2]. |
 | 56 | Fwd Header Length.1 | Longueur de l'en-tête des paquets aller [2]. |
 | 57 | Fwd Avg Bytes/Bulk | Nombre moyen d'octets du débit en masse dans le sens aller [2]. |
 | 58 | Fwd Avg Packets/Bulk | Nombre moyen de paquets du débit en masse dans le sens aller [2]. |
@@ -96,7 +98,7 @@ La cellule Définition est la traduction française de la description copiée du
 
 ## 3. Valeurs de Label dans les fichiers CSV locaux
 
-Les classes ci-dessous ont été lues dans la colonne Label de chaque fichier de `data/CIC-IDS-2017`, après retrait des espaces. Elles correspondent au calendrier quotidien des attaques publié avec le jeu de données [2].
+Les classes ci-dessous ont été lues dans la colonne Label de chaque fichier de `data/CIC-IDS-2017`, après retrait des espaces. Dans les fichiers bruts, les trois étiquettes Web Attack contiennent un caractère illisible (U+FFFD) à la place du tiret. `build_dataset.py` le remplace par un trait d'union, et le tableau montre les étiquettes après ce remplacement. Elles correspondent au calendrier quotidien des attaques publié avec le jeu de données [2].
 
 | Fichier | Valeurs de Label |
 | --- | --- |
