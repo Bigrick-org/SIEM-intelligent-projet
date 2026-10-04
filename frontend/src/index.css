@@ -1,0 +1,881 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Dark is the default theme.
+ * The settings menu of the side panel switches the data-theme attribute of <html> (see theme.ts).
+ */
+
+:root {
+  /* Small radii on purpose: straight edges, barely softened corners */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+  --font-body: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-jetbrains: 'JetBrains Mono Variable', 'SF Mono', 'Fira Code', monospace;
+}
+
+[data-theme="dark"] {
+  --canvas-bg: #1a1a1a;
+  --canvas-gradient-start: rgb(20, 20, 20);
+  --canvas-gradient-end: rgb(14, 14, 14);
+
+  --surface-base: #1D1D1D;
+  --surface-elevated: rgb(20, 20, 20);
+  --surface-panel: rgb(22, 22, 22);
+  --surface-card: rgb(26, 26, 26);
+  --surface-input: rgb(18, 18, 18);
+  --surface-overlay: rgba(0, 0, 0, 0.3);
+  --surface-hover: rgba(255, 255, 255, 0.03);
+
+  --accent-teal: #38BDF8;
+  --accent-teal-muted: #0EA5E9;
+  --accent-teal-subtle: rgba(56, 189, 248, 0.12);
+  --accent-teal-glow: rgba(56, 189, 248, 0.15);
+  --accent-success: #22c55e;
+  --accent-warning: #f59e0b;
+  --accent-error: #ef4444;
+
+  /* Red, orange, yellow, green: every pair stays distinct, also for red-green color blindness */
+  --severity-critical: #db2943;
+  --severity-high: #f98924;
+  --severity-medium: #f4e06a;
+  --severity-low: #3fbf86;
+
+  /* Confidence meter: dull slate at 50 %, bright sky blue at 100 % */
+  --meter-low: #414f5d;
+  --meter-high: #8edefe;
+  --meter-track: rgba(142, 222, 254, 0.1);
+
+  --text-primary: rgb(218, 218, 218);
+  --text-secondary: rgba(218, 218, 218, 0.7);
+  --text-tertiary: rgba(218, 218, 218, 0.45);
+  --text-inverted: #1A1D21;
+  --text-accent: rgba(56, 189, 248, 0.9);
+
+  --border-default: rgba(255, 255, 255, 0.04);
+  --border-strong: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(56, 189, 248, 0.2);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 16px rgba(56, 189, 248, 0.1);
+  --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-input-inset: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --inner-highlight: rgba(255, 255, 255, 0.04);
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  /* White panels and top bar on a light gray page */
+  --canvas-bg: #EEF0F3;
+  --canvas-gradient-start: #FFFFFF;
+  --canvas-gradient-end: #FFFFFF;
+
+  --surface-base: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-panel: #FFFFFF;
+  --surface-card: #F6F7F9;
+  --surface-input: #EEF0F3;
+  --surface-overlay: rgba(15, 23, 42, 0.05);
+  --surface-hover: rgba(15, 23, 42, 0.04);
+
+  --accent-teal: #0284C7;
+  --accent-teal-muted: #0369A1;
+  --accent-teal-subtle: rgba(2, 132, 199, 0.1);
+  --accent-teal-glow: rgba(2, 132, 199, 0.2);
+  --accent-success: #16a34a;
+  --accent-warning: #d97706;
+  --accent-error: #dc2626;
+
+  --severity-critical: #b0062d;
+  --severity-high: #e65719;
+  --severity-medium: #cda53a;
+  --severity-low: #1c985a;
+
+  /* On a light surface the meter goes from pale blue at 50 % to navy at 100 % */
+  --meter-low: #85b9d8;
+  --meter-high: #00346c;
+  --meter-track: rgba(0, 52, 108, 0.1);
+
+  /* Every text color is at least 4.5:1 on a white panel */
+  --text-primary: #14171A;
+  --text-secondary: #49515E;
+  --text-tertiary: #5F6978;
+  --text-inverted: #FFFFFF;
+  --text-accent: #0369A1;
+
+  --border-default: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-accent: rgba(2, 132, 199, 0.35);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 12px rgba(2, 132, 199, 0.12);
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-input-inset: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  --inner-highlight: rgba(255, 255, 255, 0.8);
+
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
+
+  color-scheme: light;
+}
+
+/* Expose the tokens as Tailwind utilities: bg-surface-card, text-text-secondary, border-border-default... */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-jetbrains);
+
+  --color-canvas-bg: var(--canvas-bg);
+  --color-surface-base: var(--surface-base);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-card: var(--surface-card);
+  --color-surface-input: var(--surface-input);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-success: var(--accent-success);
+  --color-accent-warning: var(--accent-warning);
+  --color-accent-error: var(--accent-error);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-accent: var(--text-accent);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* The space of the page scrollbar is kept on every page, long or short.
+     Without this the content is 10px wider on a page that does not scroll, and the logo in the middle of the top bar moves. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/*
+ * A layer of the page color that stays put behind everything.
+ * During a fast scroll the browser shows the newly reached part of the page before it has drawn it.
+ * That part is see-through, and what lies behind a page is white whatever its background color is.
+ * This layer is always fully drawn, so it is what shows through instead of the white.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--canvas-bg);
+  pointer-events: none;
+  transition: background 0.3s ease;
+}
+
+::selection {
+  background: var(--accent-teal);
+  color: var(--text-inverted);
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/*
+ * Scrollbars: thin, no arrows, no track, and a faint thumb that darkens under the pointer.
+ * The same rules style the page scrollbar and the one of the side panel.
+ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* The transparent border leaves a 4px thumb in the 10px bar, which stays easy to grab */
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background-color: var(--scrollbar-thumb);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/*
+ * Firefox has no ::-webkit-scrollbar. Chromium must not receive these two properties:
+ * when they are set it ignores the rules above and draws its default bar with arrows.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* Top bar */
+
+.top-bar {
+  height: 52px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, var(--canvas-gradient-start) 0%, var(--canvas-gradient-end) 100%);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 var(--inner-highlight), var(--shadow-panel);
+  transition: all 0.3s ease;
+}
+
+.divider-v {
+  width: 1px;
+  height: 20px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, transparent, var(--border-strong), transparent);
+}
+
+/*
+ * Button with a glow on hover and a ripple on click.
+ * It has no fill of its own: it shows the surface it sits on (top bar or panel), so it never looks gray beside it.
+ */
+
+.glow-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.45rem 0.8rem;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glow-btn-sm {
+  padding: 0.38rem 0.65rem;
+  font-size: 0.72rem;
+}
+
+.glow-btn:hover:not(:disabled) {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-glow);
+  color: var(--text-primary);
+}
+
+.glow-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.glow-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Switched on: only the label and the border take the accent color */
+.glow-btn[data-active="true"] {
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+}
+
+.glow-btn:focus-visible,
+.menu-item:focus-visible,
+.filter-chip:focus-visible,
+.text-btn:focus-visible,
+.stat-tile:focus-visible,
+.segmented button:focus-visible {
+  outline: none;
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 3px var(--accent-teal-subtle);
+}
+
+.glow-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-teal-glow) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glow-btn:active:not(:disabled)::after {
+  animation: ripple 0.5s ease-out forwards;
+}
+
+@keyframes ripple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+/* Panel */
+
+.panel {
+  background: linear-gradient(180deg, var(--canvas-gradient-start) 0%, var(--canvas-gradient-end) 100%);
+  border: 1px solid var(--border-default);
+  border-top: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--inner-highlight), var(--shadow-panel);
+  color: var(--text-primary);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.panel-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  /* Tall enough for a button, so the content below does not move when one appears */
+  min-height: 46px;
+  padding: 10px 12px;
+}
+
+.panel-header::after,
+.panel-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border-default);
+}
+
+.panel-header::after {
+  bottom: 0;
+}
+
+.panel-footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.panel-footer::before {
+  top: 0;
+}
+
+/*
+ * The stat tiles share the width of the page in three equal parts.
+ * Where the page is too narrow for three, the first tile takes a row of its own and the two others sit under it.
+ * "Narrow" is measured on the row of tiles itself, since the side panel takes its share of the window.
+ */
+
+.stat-tiles-container {
+  container-type: inline-size;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Stat tile: a panel that is also a button. It picks the view of the table; only one tile is selected at a time. */
+
+.stat-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 22px 24px 22px 20px;
+  text-align: left;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Under the icon, on the left. It wraps on a narrow tile, it is never cut off. */
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  /* Last resort on a very narrow tile: a long word breaks rather than run into the number */
+  overflow-wrap: anywhere;
+}
+
+/* The number, on the right */
+.stat-value {
+  flex-shrink: 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile:hover {
+  border-color: var(--border-strong);
+  background:
+    linear-gradient(var(--surface-hover), var(--surface-hover)),
+    linear-gradient(180deg, var(--canvas-gradient-start) 0%, var(--canvas-gradient-end) 100%);
+}
+
+/* Selected: the whole tile takes a tint of the accent color */
+.stat-tile[aria-pressed="true"] {
+  border-color: var(--border-accent);
+  background:
+    linear-gradient(var(--accent-teal-subtle), var(--accent-teal-subtle)),
+    linear-gradient(180deg, var(--canvas-gradient-start) 0%, var(--canvas-gradient-end) 100%);
+}
+
+/* The narrow layout. It comes after the rules above because it overrides some of them. */
+@container (max-width: 560px) {
+  .stat-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-tiles > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Two tiles side by side have little room: less padding and a smaller number, so the label still fits */
+  .stat-tile {
+    gap: 8px;
+    padding: 18px 16px;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+  }
+}
+
+/* Side panel: sits on the left, under the top bar */
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  width: 248px;
+  flex-shrink: 0;
+  overflow: hidden;
+  animation: slideInLeft 0.15s ease-out;
+}
+
+@media (min-width: 768px) {
+  .side-panel {
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 76px);
+  }
+}
+
+/* On a narrow screen the panel opens over the page */
+@media (max-width: 767px) {
+  .side-panel {
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    bottom: 8px;
+    z-index: 25;
+    max-width: calc(100vw - 16px);
+  }
+}
+
+.side-backdrop {
+  position: fixed;
+  inset: 52px 0 0 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.45);
+  animation: fadeIn var(--transition-base);
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* The part of the side panel that lists the pages. It scrolls if the menu outgrows the panel. */
+.side-panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  /* The space of the scrollbar is always reserved, so the items do not shift when it appears */
+  scrollbar-gutter: stable;
+  padding: 12px 0 10px 8px;
+}
+
+.side-panel-footer {
+  position: relative;
+  /* 10px on the right, like the scrollbar space of the list above */
+  padding: 6px 10px 6px 8px;
+  border-top: 1px solid var(--border-default);
+}
+
+.section-label {
+  padding: 0 10px 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+/*
+ * One row of a menu: an icon and a label on the left, something small on the right.
+ * Used by the pages of the side panel, by its settings button, and by the values of a filter.
+ */
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+/* The pages and the settings button are a little taller than the values of a filter */
+.side-panel .menu-item {
+  padding: 7px 10px;
+  font-size: 0.8rem;
+}
+
+.menu-item:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* The page being shown, or the value a filter is set to */
+.menu-item[aria-current="page"],
+.menu-item[aria-checked="true"] {
+  background: var(--accent-teal-subtle);
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+}
+
+.menu-count {
+  font-family: var(--font-jetbrains);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.menu-item[aria-current="page"] .menu-count,
+.menu-item[aria-checked="true"] .menu-count {
+  color: inherit;
+}
+
+/* Says that a page of the menu is not built yet */
+.menu-tag {
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+/* A filter above the table: a button that reads "Sévérité : Toutes" and opens the list of its values */
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.filter-chip strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.filter-chip:hover,
+.filter-chip[aria-expanded="true"] {
+  border-color: var(--border-accent);
+  background: var(--surface-hover);
+}
+
+/* Set to a value: tinted like a selected tile */
+.filter-chip[data-active="true"] {
+  border-color: var(--border-accent);
+  background: var(--accent-teal-subtle);
+}
+
+.filter-chip[data-active="true"] strong {
+  color: var(--text-accent);
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 230px;
+  max-width: calc(100vw - 32px);
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.1s ease-out;
+}
+
+/* Settings menu: opens above the button at the bottom of the side panel */
+
+.settings-menu {
+  position: absolute;
+  left: 8px;
+  right: 10px;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.12s ease-out;
+}
+
+.settings-menu .section-label {
+  padding: 0 2px 6px;
+}
+
+/* One setting under the other */
+.settings-menu > div + div {
+  margin-top: 12px;
+}
+
+/* Two or more options side by side, one of them selected */
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-input);
+  box-shadow: var(--shadow-input-inset);
+}
+
+.segmented button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.segmented button:hover {
+  color: var(--text-primary);
+}
+
+.segmented button[aria-checked="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Plain text button */
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.text-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* Severity: a colored dot beside a label in the normal text color. --tone is set inline. */
+
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.severity-dot {
+  --tone: var(--text-tertiary);
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+/* Alerts table */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.data-table th {
+  padding: 10px 14px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 9px 14px;
+  border-top: 1px solid var(--border-default);
+}
+
+.data-table tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+/* Confidence meter */
+
+.meter {
+  width: 56px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+
+/* --mix is set inline: 0% at the low end of the scale, 100% at the high end */
+.meter > span {
+  --mix: 100%;
+  display: block;
+  height: 100%;
+  background: color-mix(in oklab, var(--meter-high) var(--mix), var(--meter-low));
+}
+
+/* Connection state in the top bar. --tone is set inline. */
+
+.live-dot {
+  --tone: var(--accent-success);
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--tone);
+  opacity: 0;
+  animation: livePulse 2s ease-out infinite;
+}
+
+@keyframes livePulse {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Entrance animations */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-base);
+}
+
+.animate-slide-up {
+  animation: slideUp var(--transition-base) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
