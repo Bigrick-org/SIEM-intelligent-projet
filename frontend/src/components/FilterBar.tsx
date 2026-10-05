@@ -103,7 +103,7 @@ function FilterChip({ filterKey, label, allLabel, total, value, options, open, o
   }
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="filter-item">
       <button
         ref={buttonRef}
         type="button"
@@ -201,7 +201,7 @@ export function FilterBar({ stats, filters, onChange }: FilterBarProps) {
       />
 
       {hasFilters && (
-        <button type="button" className="text-btn ml-auto" onClick={() => onChange({})}>
+        <button type="button" className="text-btn" onClick={() => onChange({})}>
           <IconFilterX size={14} stroke={1.75} />
           {t.reset}
         </button>

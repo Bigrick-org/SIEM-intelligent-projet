@@ -5,6 +5,26 @@
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SIEM intelligent</title>
+    <!--
+      What follows is here, and not in the application, because it has to be known before anything is drawn.
+      Without it a reload shows a white page, then the dark theme, before the application starts and applies
+      the theme that was picked.
+      The script reads that theme (same key as in src/theme.ts). The style gives the page its color in each theme
+      (--canvas-bg in src/index.css) before the style sheet is there.
+    -->
+    <script>
+      try {
+        if (localStorage.getItem('siem-theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {
+        // Storage is blocked: the theme stays dark, as in the application
+      }
+    </script>
+    <style>
+      html { background: #1a1a1a; }
+      html[data-theme="light"] { background: #DCE1E8; }
+    </style>
+    <!-- The font of the titles and of the numbers of the tiles is asked for at once, so the first text drawn is already set in it -->
+    <link rel="preload" href="/fonts/IBM_Plex_Sans/IBMPlexSans-VariableFont_wdth,wght.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
     <div id="root"></div>

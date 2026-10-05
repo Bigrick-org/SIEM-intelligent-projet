@@ -1,20 +1,22 @@
-import { IconBellRinging, IconEyeCheck, IconUrgent, type TablerIcon } from '@tabler/icons-react'
+import { IconAlertOctagon, IconBellRinging, IconEyeCheck, IconShieldCheck, type TablerIcon } from '@tabler/icons-react'
 import { useState } from 'react'
 import { countOf, type AlertFilters, type Stats } from '../api.ts'
 import { AlertsPanel } from '../components/AlertsPanel.tsx'
 import { StatTile } from '../components/StatTile.tsx'
 import { useI18n } from '../i18n.ts'
 
-// The three tiles above the table. Each one is a view of the alerts: what is urgent,
-// what nobody has looked at yet, and what someone is working on.
-type Tile = 'critical' | 'new' | 'acknowledged'
+// The four tiles above the table, in the order they are shown. Each one is a view of the alerts:
+// what nobody has looked at yet, what is urgent, what someone is working on, and what is dealt with.
+// The three states of an alert are there, so the tiles of the states add up to all the alerts.
+type Tile = 'new' | 'critical' | 'acknowledged' | 'closed'
 
-const TILES: Tile[] = ['critical', 'new', 'acknowledged']
+const TILES: Tile[] = ['new', 'critical', 'acknowledged', 'closed']
 
 const TILE_ICONS: Record<Tile, TablerIcon> = {
-  critical: IconUrgent,
   new: IconBellRinging,
+  critical: IconAlertOctagon,
   acknowledged: IconEyeCheck,
+  closed: IconShieldCheck,
 }
 
 // The filter each tile applies
@@ -22,6 +24,7 @@ const TILE_FILTERS: Record<Tile, AlertFilters> = {
   critical: { severity: 'critical' },
   new: { status: 'new' },
   acknowledged: { status: 'acknowledged' },
+  closed: { status: 'closed' },
 }
 
 // The tile whose view the table shows, if any.
@@ -33,6 +36,7 @@ function selectedTile(filters: AlertFilters): Tile | null {
   if (filters.severity === 'critical') return 'critical'
   if (filters.status === 'new') return 'new'
   if (filters.status === 'acknowledged') return 'acknowledged'
+  if (filters.status === 'closed') return 'closed'
   return null
 }
 
@@ -53,6 +57,7 @@ export function AlertsPage({ stats, refreshMs }: AlertsPageProps) {
     critical: stats && countOf(stats.by_severity, 'critical'),
     new: stats && countOf(stats.by_status, 'new'),
     acknowledged: stats && countOf(stats.by_status, 'acknowledged'),
+    closed: stats && countOf(stats.by_status, 'closed'),
   }
 
   function changeFilters(next: AlertFilters) {

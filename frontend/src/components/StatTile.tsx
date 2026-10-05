@@ -11,16 +11,16 @@ interface StatTileProps {
   onClick: () => void
 }
 
-// A count that is also a button: the icon and the label on the left, the number on the right.
+// A count that is also a button: a small heading (icon and label) over a large number.
 // Clicking it changes what the table shows (styles are in index.css, .stat-tile).
 export function StatTile({ label, value, icon: Icon, active, hint, onClick }: StatTileProps) {
   return (
     <button type="button" className="stat-tile panel animate-slide-up" aria-pressed={active} title={hint} onClick={onClick}>
-      <span className="flex min-w-0 flex-col gap-2.5">
-        <Icon size={28} stroke={1.75} className="shrink-0 text-accent-teal" />
+      <span className="stat-caption">
+        <Icon stroke={2} className="stat-icon text-accent-blue" />
         <span className="stat-label">{label}</span>
       </span>
-      <span className="stat-value">{value ?? '–'}</span>
+      <span className={value === undefined ? 'stat-value show-if-slow' : 'stat-value'}>{value ?? '–'}</span>
     </button>
   )
 }

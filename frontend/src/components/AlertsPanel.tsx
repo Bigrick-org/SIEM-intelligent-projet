@@ -9,7 +9,7 @@ import {
 } from '@tabler/icons-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { STATUS_ICONS } from '../alertValues.ts'
-import { fetchAlerts, type AlertFilters, type Stats, type Status } from '../api.ts'
+import { fetchAlerts, type AlertFilters, type Stats } from '../api.ts'
 import { useI18n } from '../i18n.ts'
 import { FilterBar } from './FilterBar.tsx'
 import { GlowButton } from './GlowButton.tsx'
@@ -22,21 +22,23 @@ function meterMix(percent: number) {
   return Math.min(100, Math.max(0, (percent - 50) * 2))
 }
 
-const STATUS_STYLES: Record<Status, string> = {
-  new: 'text-text-accent',
-  acknowledged: 'text-text-secondary',
-  closed: 'text-text-tertiary',
-}
-
 // 2026-10-04 14:54:00, in the time zone of the browser
 function formatDateTime(iso: string) {
   const date = new Date(iso)
   return `${date.toLocaleDateString('fr-CA')} ${date.toLocaleTimeString('en-GB')}`
 }
 
-function Message({ icon: Icon, className = '', children }: { icon: TablerIcon; className?: string; children: ReactNode }) {
+interface MessageProps {
+  icon: TablerIcon
+  className?: string
+  // True for a message that stands in for what is loading: it shows only if the loading takes a while
+  late?: boolean
+  children: ReactNode
+}
+
+function Message({ icon: Icon, className = '', late = false, children }: MessageProps) {
   return (
-    <div className="animate-fade-in flex flex-col items-center gap-3 px-4 py-14 text-center">
+    <div className={`${late ? 'show-if-slow' : 'animate-fade-in'} flex flex-col items-center gap-3 px-4 py-14 text-center`}>
       <Icon size={24} stroke={1.5} className={`text-text-tertiary ${className}`} />
       <p className="max-w-sm text-[0.8rem] text-text-secondary">{children}</p>
     </div>
@@ -70,7 +72,7 @@ export function AlertsPanel(props: AlertsPanelProps) {
     // No overflow clipping here: the lists of the filters open over the table and may be taller than the panel
     <section className="panel animate-slide-up">
       <div className="panel-header">
-        <h2 className="px-1 text-[0.85rem] font-semibold">{t.alerts}</h2>
+        <h2 className="panel-title px-1">{t.alerts}</h2>
         <div className="divider-v mx-1" />
         <FilterBar stats={stats} filters={filters} onChange={onFiltersChange} />
       </div>
@@ -78,7 +80,7 @@ export function AlertsPanel(props: AlertsPanelProps) {
       {alerts.isError ? (
         <Message icon={IconServerOff}>{t.apiDown(alerts.error.message)}</Message>
       ) : alerts.isPending ? (
-        <Message icon={IconLoader2} className="animate-spin">
+        <Message icon={IconLoader2} className="animate-spin" late>
           {t.loadingAlerts}
         </Message>
       ) : total === 0 ? (
@@ -118,15 +120,15 @@ export function AlertsPanel(props: AlertsPanelProps) {
                         <div className="meter">
                           <span style={{ width: `${percent}%`, '--mix': `${meterMix(percent)}%` } as CSSProperties} />
                         </div>
-                        <span className="font-mono text-[0.72rem] text-text-secondary tabular-nums">{t.percent(percent)}</span>
+                        <span className="font-mono text-[0.74rem] font-semibold tabular-nums">{t.percent(percent)}</span>
                       </div>
                     </td>
                     <td className="text-right font-mono text-[0.72rem] text-text-secondary tabular-nums">
                       {alert.destination_port}
                     </td>
                     <td>
-                      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${STATUS_STYLES[alert.status]}`}>
-                        <StatusIcon size={15} stroke={1.75} />
+                      <span className="status" data-status={alert.status}>
+                        <StatusIcon size={16} stroke={2} />
                         {t.status[alert.status]}
                       </span>
                     </td>
@@ -138,8 +140,9 @@ export function AlertsPanel(props: AlertsPanelProps) {
         </div>
       )}
 
-      {/* Without the API the counts below are stale and the pages cannot load */}
-      {!alerts.isError && (
+      {/* Without the API the counts below are stale and the pages cannot load.
+          Before its first answer there is nothing to count yet. */}
+      {!alerts.isError && !alerts.isPending && (
         <div className="panel-footer">
           <span className="px-1 font-mono text-[0.7rem] text-text-tertiary">
             {t.pageSummary(total, page + 1, pageCount)}

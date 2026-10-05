@@ -8,7 +8,7 @@ export function PlaceholderPage({ page }: { page: Page }) {
   return (
     <section className="panel animate-slide-up">
       <div className="panel-header">
-        <h2 className="px-1 text-[0.85rem] font-semibold">{t.pages[page.id]}</h2>
+        <h2 className="panel-title px-1">{t.pages[page.id]}</h2>
       </div>
       <div className="flex flex-col items-center gap-3 px-4 py-20 text-center">
         <page.icon size={28} stroke={1.5} className="text-text-tertiary" />
