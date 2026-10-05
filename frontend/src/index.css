@@ -1,0 +1,1498 @@
+@import "tailwindcss";
+
+/*
+ * IBM Plex Sans, from public/fonts/IBM_Plex_Sans: the tiles, the titles and the names of the columns.
+ * It is a variable font: this one file holds every weight from 100 to 700 and every width from condensed (75 %)
+ * to normal (100 %). font-weight and font-stretch pick among them, intermediate values included.
+ */
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 100 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url('/fonts/IBM_Plex_Sans/IBMPlexSans-VariableFont_wdth,wght.ttf') format('truetype');
+}
+
+/*
+ * Design tokens. Dark is the default theme.
+ * The settings menu of the side panel switches the data-theme attribute of <html> (see theme.ts).
+ */
+
+:root {
+  /* Small radii on purpose: straight edges, barely softened corners */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+  --font-body: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-jetbrains: 'JetBrains Mono Variable', 'SF Mono', 'Fira Code', monospace;
+  /* For what is read at a glance: the tiles, the titles, the names of the columns.
+     It is set condensed: a rule that uses this font also sets font-stretch to --plex-width. */
+  --font-plex: 'IBM Plex Sans', var(--font-body);
+  --plex-width: 75%;
+  /* The sheen of a large face, as on the menu: lit near the top, plain in the middle, shaded near the bottom
+     (see Depth). Each theme sets its two tones. */
+  --face: linear-gradient(180deg, var(--face-lit) 0%, transparent 50%, transparent 68%, var(--face-shade) 100%);
+  /* A line carved into a surface, between two of its parts, nine pixels high: the surface dips, the cut is in shadow,
+     its lower lip catches the light, and the surface comes back. Each theme sets its three tones. */
+  --groove: linear-gradient(180deg, transparent 0, var(--groove-dip) 4px, var(--groove-shadow) 4px, var(--groove-shadow) 5px, var(--groove-light) 5px, var(--groove-light) 6px, transparent 9px);
+  /* A selected part is a key of blue glass, as on early iOS and Mac OS X: the blue is see-through (--glass-tint)
+     and a reflection lies on its upper half (--glass-shine). Each theme sets those two, and the lettering.
+     The second face is that key while it is held down: the reflection gives way to a shade. */
+  --selected-face: var(--glass-shine), linear-gradient(var(--glass-tint), var(--glass-tint));
+  --selected-face-pressed: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.04)), linear-gradient(var(--glass-tint), var(--glass-tint));
+  /* What is written on a selected part keeps the plain white or black of the text of the menu: it does not turn blue */
+  --selected-text: var(--text-strong);
+}
+
+[data-theme="dark"] {
+  --canvas-bg: #1a1a1a;
+  --canvas-gradient-start: rgb(20, 20, 20);
+  --canvas-gradient-end: rgb(14, 14, 14);
+  /* The material of the menu, of the tiles and of the bars of a panel. The lists that open over them have its color. */
+  --sidebar-bg: rgb(22, 22, 22);
+  /* A line carved into a surface: the surface dips, the cut is in shadow, its lower lip catches the light */
+  --groove-dip: rgba(0, 0, 0, 0.28);
+  --groove-shadow: rgba(0, 0, 0, 0.75);
+  --groove-light: rgba(255, 255, 255, 0.09);
+
+  /* Depth. The light comes from above: top edges are lit, bottom edges are in shadow. */
+  --bevel-light: rgba(255, 255, 255, 0.075);
+  --bevel-dark: rgba(0, 0, 0, 0.6);
+  /* A raised control: a sheen that goes from lit to shaded, laid over whatever surface it sits on */
+  --raise-top: rgba(255, 255, 255, 0.055);
+  --raise-bottom: rgba(0, 0, 0, 0.2);
+  /* What a small raised part leaves under it: a dark edge, then its shadow */
+  --key-drop: 0 1px 0 rgba(0, 0, 0, 0.6), 0 2px 3px rgba(0, 0, 0, 0.3);
+  --raise-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), var(--key-drop);
+  /* A large face (the menu, a tile, a bar of a panel) is lit where it faces the light and shaded where it turns away.
+     Fainter than on a control, so that the part keeps its color. */
+  --face-lit: rgba(255, 255, 255, 0.06);
+  --face-shade: rgba(0, 0, 0, 0.2);
+  --face-edge: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  /* Under a tile: its shadow on the page, soft like the one of the menu */
+  --tile-drop: 0 2px 3px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0, 0, 0, 0.4);
+  /* Blue glass, for what is selected and for the accent parts: a see-through blue, and the reflection that lies
+     on its upper half and stops short at mid-height. Then a selected key: its edges (a lit upper edge, a shaded
+     lower one), its rim of lighter glass, the thin shadow of its lettering. Nothing glows around it. */
+  --glass-tint: rgba(64, 138, 245, 0.46);
+  --glass-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.07) 100%);
+  --selected-edge: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --selected-border: rgba(98, 168, 248, 0.5);
+  --selected-text-shadow: 0 -1px 0 rgba(0, 24, 84, 0.45);
+  /* The accent icons are drawn in that glass: light at their top, the accent in their middle, deeper at their bottom */
+  --glass-icon-top: #C4E0FF;
+  --glass-icon-mid: #62A8F8;
+  --glass-icon-bottom: #3A80EA;
+  /* On the glass of a selected tile the icon stays blue, in the lightest of those three: a deeper one would not show */
+  --glass-icon-selected: #C4E0FF;
+  /* The numbers of the tiles are engraved in them, barely: a face shaded at its top by the cut,
+     then the dark rim above the cut and the little light that its lower lip catches */
+  --number-face: linear-gradient(180deg, #D9DCE1 0%, #F6F7F8 40%, #FFFFFF 100%);
+  --number-depth: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.7)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+
+  --pressed-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.05);
+  /* A hollow in the surface, for tracks and groups of options */
+  --well-bg: rgba(0, 0, 0, 0.38);
+  --well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* A slab standing above the page */
+  --slab-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.4);
+  /* The shadow of a raised bar on the rows under it */
+  --cast-shadow: rgba(0, 0, 0, 0.7);
+  /* Thin carved line between two rows: one pixel of shadow, one pixel of light under it */
+  --rule-dark: rgba(0, 0, 0, 0.5);
+  --rule-light: rgba(255, 255, 255, 0.04);
+  /* Letters pressed into the surface */
+  --text-carved: 0 -1px 0 rgba(0, 0, 0, 0.75);
+
+  --surface-base: #1D1D1D;
+  --surface-elevated: rgb(20, 20, 20);
+  --surface-panel: rgb(22, 22, 22);
+  --surface-card: rgb(26, 26, 26);
+  --surface-input: rgb(18, 18, 18);
+  --surface-overlay: rgba(0, 0, 0, 0.3);
+  --surface-hover: rgba(255, 255, 255, 0.03);
+  /* The same tone, stronger: under the pointer, what can be picked in a menu or a list shows more than a row of the table */
+  --item-hover: rgba(255, 255, 255, 0.075);
+
+  /* The accent: the blue of early iOS and Mac OS X, lightened to read on dark surfaces */
+  --accent-blue: #62A8F8;
+  --accent-blue-muted: #3A80EA;
+  --accent-blue-subtle: rgba(98, 168, 248, 0.13);
+  --accent-blue-glow: rgba(98, 168, 248, 0.16);
+  --accent-success: #22c55e;
+  --accent-warning: #f59e0b;
+  --accent-error: #ef4444;
+
+  /* Red, orange, yellow, green: every pair stays distinct, also for red-green color blindness */
+  --severity-critical: #db2943;
+  --severity-high: #f98924;
+  --severity-medium: #f4e06a;
+  --severity-low: #3fbf86;
+
+  /* Confidence meter: deep blue at 50 %, pale blue at 100 %, both in the hue of the accent */
+  --meter-low: #1a4590;
+  --meter-high: #a3cfff;
+  --meter-track: rgba(163, 207, 255, 0.1);
+
+  /* States: a new alert in the accent color, one being handled in purple, a closed one in gray */
+  --status-new: #62A8F8;
+  --status-acknowledged: #D27DF7;
+  --status-closed: rgba(218, 218, 218, 0.62);
+
+  --text-primary: rgb(218, 218, 218);
+  --text-secondary: rgba(218, 218, 218, 0.7);
+  --text-tertiary: rgba(218, 218, 218, 0.45);
+  /* Plain white: the text of the menu and of the tiles, and what is written on a selected part */
+  --text-strong: #FFFFFF;
+  --text-inverted: #1A1D21;
+  --text-accent: #74B3FF;
+
+  --border-default: rgba(255, 255, 255, 0.04);
+  --border-strong: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(98, 168, 248, 0.24);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 16px rgba(98, 168, 248, 0.1);
+  --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-input-inset: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --inner-highlight: rgba(255, 255, 255, 0.04);
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  /* A gray page. On it the menu, the tiles and the bars of a panel are a near white, and the rows of the table white. */
+  --canvas-bg: #DCE1E8;
+  --canvas-gradient-start: #FFFFFF;
+  --canvas-gradient-end: #F5F6F8;
+  --sidebar-bg: #F4F6F9;
+  --groove-dip: rgba(15, 23, 42, 0.07);
+  --groove-shadow: rgba(15, 23, 42, 0.24);
+  --groove-light: rgba(255, 255, 255, 1);
+
+  --bevel-light: rgba(255, 255, 255, 1);
+  --bevel-dark: rgba(15, 23, 42, 0.2);
+  --raise-top: rgba(255, 255, 255, 0.9);
+  --raise-bottom: rgba(14, 77, 138, 0.09);
+  --key-drop: 0 1px 0 rgba(15, 23, 42, 0.18), 0 2px 3px rgba(15, 23, 42, 0.1);
+  --raise-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), var(--key-drop);
+  /* The faces are lit up to white and shaded with a little blue gray */
+  --face-lit: rgba(255, 255, 255, 0.9);
+  --face-shade: rgba(14, 77, 138, 0.045);
+  --face-edge: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+  --tile-drop: 0 2px 3px rgba(15, 23, 42, 0.1), 0 10px 20px rgba(15, 23, 42, 0.1);
+  /* On a light surface the glass is a pale blue */
+  --glass-tint: rgba(58, 128, 234, 0.3);
+  --glass-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.14) 100%);
+  --selected-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(26, 79, 176, 0.16);
+  --selected-border: rgba(31, 111, 224, 0.5);
+  --selected-text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-icon-top: #6FB0FA;
+  --glass-icon-mid: #1F6FE0;
+  --glass-icon-bottom: #1650B8;
+  --glass-icon-selected: url(#glass-blue) #1F6FE0;
+  /* On a light surface an engraving shows by the light on its lower lip */
+  --number-face: linear-gradient(180deg, #000000 0%, #0B0D0F 40%, #20242A 100%);
+  --number-depth: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95));
+  --pressed-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.24), inset 0 0 0 1px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 1);
+  --well-bg: rgba(15, 23, 42, 0.09);
+  --well-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.28), 0 1px 0 rgba(255, 255, 255, 1);
+  --slab-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.07), 0 8px 18px rgba(15, 23, 42, 0.11);
+  --cast-shadow: rgba(15, 23, 42, 0.16);
+  --rule-dark: rgba(15, 23, 42, 0.13);
+  --rule-light: rgba(255, 255, 255, 1);
+  --text-carved: 0 1px 0 rgba(255, 255, 255, 1);
+
+  --surface-base: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-panel: #FFFFFF;
+  --surface-card: #F6F7F9;
+  --surface-input: #EEF0F3;
+  --surface-overlay: rgba(15, 23, 42, 0.05);
+  --surface-hover: rgba(31, 111, 224, 0.06);
+  --item-hover: rgba(31, 111, 224, 0.12);
+
+  --accent-blue: #1F6FE0;
+  --accent-blue-muted: #1A5FCB;
+  --accent-blue-subtle: rgba(31, 111, 224, 0.1);
+  --accent-blue-glow: rgba(31, 111, 224, 0.2);
+  --accent-success: #16a34a;
+  --accent-warning: #d97706;
+  --accent-error: #dc2626;
+
+  --severity-critical: #b0062d;
+  --severity-high: #e65719;
+  --severity-medium: #cda53a;
+  --severity-low: #1c985a;
+
+  /* On a light surface the meter goes from pale blue at 50 % to royal blue at 100 % */
+  --meter-low: #a3c8fa;
+  --meter-high: #093a8e;
+  --meter-track: rgba(9, 58, 142, 0.1);
+
+  /* Vivid enough to be seen as colors on a white row, dark enough to stay at 4.5:1 */
+  --status-new: #0A6CFF;
+  --status-acknowledged: #C81ED6;
+  --status-closed: #667085;
+
+  /* Every text color is at least 4.5:1 on a white panel */
+  --text-primary: #14171A;
+  --text-secondary: #49515E;
+  --text-tertiary: #556072;
+  /* Plain black */
+  --text-strong: #000000;
+  --text-inverted: #FFFFFF;
+  --text-accent: #1A5FCB;
+
+  --border-default: rgba(15, 23, 42, 0.13);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --border-accent: rgba(31, 111, 224, 0.38);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 12px rgba(31, 111, 224, 0.14);
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-input-inset: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  --inner-highlight: rgba(255, 255, 255, 0.8);
+
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
+
+  color-scheme: light;
+}
+
+/* Expose the tokens as Tailwind utilities: bg-surface-card, text-text-secondary, border-border-default... */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-jetbrains);
+
+  --color-canvas-bg: var(--canvas-bg);
+  --color-surface-base: var(--surface-base);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-card: var(--surface-card);
+  --color-surface-input: var(--surface-input);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-success: var(--accent-success);
+  --color-accent-warning: var(--accent-warning);
+  --color-accent-error: var(--accent-error);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-accent: var(--text-accent);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* The space of the page scrollbar is kept on every page, long or short.
+     Without this the content is 10px wider on a page that does not scroll, and it shifts from one page to the next. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/*
+ * A layer of the page color that stays put behind everything.
+ * During a fast scroll the browser shows the newly reached part of the page before it has drawn it.
+ * That part is see-through, and what lies behind a page is white whatever its background color is.
+ * This layer is always fully drawn, so it is what shows through instead of the white.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--canvas-bg);
+  pointer-events: none;
+  transition: background 0.3s ease;
+}
+
+::selection {
+  background: var(--accent-blue);
+  color: var(--text-inverted);
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/*
+ * Scrollbars: thin, no arrows, no track, and a faint thumb that darkens under the pointer.
+ * The same rules style the page scrollbar and the one of the side panel.
+ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* The transparent border leaves a 4px thumb in the 10px bar, which stays easy to grab */
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background-color: var(--scrollbar-thumb);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/*
+ * Firefox has no ::-webkit-scrollbar. Chromium must not receive these two properties:
+ * when they are set it ignores the rules above and draws its default bar with arrows.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* A thin vertical line between two groups on one row */
+
+.divider-v {
+  width: 1px;
+  height: 20px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, transparent, var(--border-strong), transparent);
+}
+
+/*
+ * Button with a glow on hover and a ripple on click.
+ * It has no fill of its own: it shows the surface it sits on (menu or panel), so it never looks gray beside it.
+ */
+
+.glow-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.45rem 0.8rem;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glow-btn-sm {
+  padding: 0.38rem 0.65rem;
+  font-size: 0.72rem;
+}
+
+/* A button that holds only an icon */
+.glow-btn-icon {
+  padding: 0.4rem;
+}
+
+.glow-btn:hover:not(:disabled) {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-glow);
+  color: var(--text-primary);
+}
+
+.glow-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.glow-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Switched on: only the label and the border take the accent color */
+.glow-btn[data-active="true"] {
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+}
+
+/* Keyboard focus: a ring around the part. It is an outline, so it shows whatever shadows the part has (see Depth). */
+.glow-btn:focus-visible,
+.menu-item:focus-visible,
+.rail-item:focus-visible,
+.filter-chip:focus-visible,
+.text-btn:focus-visible,
+.stat-tile:focus-visible,
+.rail-logo:focus-visible,
+.segmented button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-blue) 60%, transparent);
+  outline-offset: 1px;
+  border-color: var(--border-accent);
+}
+
+.glow-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-blue-glow) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glow-btn:active:not(:disabled)::after {
+  animation: ripple 0.5s ease-out forwards;
+}
+
+@keyframes ripple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+/* Panel */
+
+.panel {
+  background: linear-gradient(180deg, var(--canvas-gradient-start) 0%, var(--canvas-gradient-end) 100%);
+  border: 1px solid var(--border-default);
+  border-top: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--inner-highlight), var(--shadow-panel);
+  color: var(--text-primary);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.panel-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  /* 44px puts the line under the header of a panel at the top of the page at the height of the line of the menu:
+     the menu has 52px above its line; the panel starts 13px lower (the gutter of the page, then its border)
+     and its line starts 5px above the bottom of its header (see "Carved lines"). 13 + 44 - 5 = 52. */
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+/* The title of a panel, in its header */
+.panel-title {
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.panel-header::after,
+.panel-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border-default);
+}
+
+.panel-header::after {
+  bottom: 0;
+}
+
+.panel-footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* The line carved at the top of the footer takes its first 6px: what the footer holds is centred in the rest,
+     9px under that line and 9px above the bottom edge */
+  padding: 15px 12px 9px;
+}
+
+.panel-footer::before {
+  top: 0;
+}
+
+/*
+ * The stat tiles share the width of the page in four equal parts.
+ * Where the page is too narrow for four, they make two rows of two; narrower still, each one takes a row.
+ * "Narrow" is measured on the row of tiles itself, since the side panel takes its share of the window.
+ */
+
+.stat-tiles-container {
+  container: tiles / inline-size;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Stat tile: a panel that is also a button. It picks the view of the table; only one tile is selected at a time.
+   A small heading (the icon and the label on one line) and under it the number, large; both against the left edge.
+   Its surfaces (at rest, pointed at, selected, held down) are in the Depth section. */
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 156px;
+  padding: 0 24px;
+  text-align: left;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Pulled left by the empty margin every icon is drawn with, so that its strokes line up with the number */
+.stat-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-left: -2px;
+}
+
+.stat-label {
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+}
+
+/* The line is as tall as the digits, so the space above and under the number is what the gap and the tile give */
+.stat-value {
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 4rem;
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Four tiles side by side would break the longest label: two rows of two */
+@container tiles (max-width: 840px) {
+  .stat-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Two tiles side by side have little room: less padding, a smaller label and a smaller number */
+@container tiles (max-width: 560px) {
+  .stat-tile {
+    gap: 12px;
+    min-height: 120px;
+    padding: 0 16px;
+  }
+
+  .stat-label {
+    font-size: 0.95rem;
+  }
+
+  .stat-value {
+    font-size: 3rem;
+  }
+}
+
+/* Narrower still (a phone, beside the strip of the menu): each tile takes a row */
+@container tiles (max-width: 380px) {
+  .stat-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-tile {
+    min-height: 108px;
+  }
+}
+
+/* Side panel: the menu, against the left edge, from the top of the window to the bottom */
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  width: 248px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  transition: background 0.3s ease, border-color 0.3s ease;
+  animation: slideInLeft 0.15s ease-out;
+}
+
+@media (min-width: 768px) {
+  .side-panel {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+/* On a narrow screen the panel opens over the page */
+@media (max-width: 767px) {
+  .side-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    max-width: calc(100vw - 56px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* Covers the page behind a menu that is open over it */
+.side-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(0, 0, 0, 0.45);
+  animation: fadeIn var(--transition-base);
+}
+
+/*
+ * A line carved into the surface, between two parts of the menu (--groove). It runs from one edge of the menu
+ * to the other. The panels have the same line between their own parts (see Depth).
+ */
+.groove {
+  flex-shrink: 0;
+  align-self: stretch;
+  height: 9px;
+  background: var(--groove);
+}
+
+/* Top of the menu: the logo on the left, the button that hides the menu on the right.
+   The logo is centred over the column of icons below it. */
+.side-panel-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 10px 0 12px;
+}
+
+/* In the right corner, with or without a logo on the left */
+.side-panel-header .menu-toggle {
+  margin-left: auto;
+}
+
+/* The strip left of a hidden menu: the logo, one icon per page, the settings.
+   No button brings the menu back: a click anywhere on the strip does, and the pointer says so. */
+
+.side-rail {
+  position: sticky;
+  top: 0;
+  /* Above the page, for the settings that open beside the strip */
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  width: 56px;
+  height: 100vh;
+  /* 8px above the logo, as in the open menu, where it is centred in the 52px above the line */
+  padding: 8px 0 6px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-strong);
+  cursor: e-resize;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+/* The logo keeps the place it has in the open menu, the top left corner, and the line under it stays at the same height.
+   For the keyboard it is the button that shows the menu. */
+.rail-logo {
+  align-self: flex-start;
+  /* 8px under the logo too: 8 + 36 + 8 puts the line 52px down, as in the open menu */
+  margin: 0 0 8px 12px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: inherit;
+}
+
+.side-rail-pages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+}
+
+.side-rail-footer {
+  position: relative;
+  padding-top: 4px;
+}
+
+/* In the strip the settings open to its right, level with their button */
+.settings-menu.settings-menu-beside {
+  left: calc(100% + 16px);
+  right: auto;
+  bottom: 0;
+  width: 232px;
+  animation: fadeIn 0.12s ease-out;
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-strong);
+  transition: all 0.15s ease;
+}
+
+.rail-item:hover {
+  background: var(--item-hover);
+}
+
+.rail-item[aria-current="page"] {
+  background: var(--accent-blue-subtle);
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* The part of the side panel that lists the pages. It scrolls if the menu outgrows the panel. */
+.side-panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  /* The space of the scrollbar is always reserved, so the items do not shift when it appears */
+  scrollbar-gutter: stable;
+  padding: 12px 0 10px 8px;
+}
+
+.side-panel-footer {
+  position: relative;
+  /* 10px on the right, like the scrollbar space of the list above */
+  padding: 2px 10px 6px 8px;
+}
+
+.section-label {
+  padding: 0 10px 4px;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-strong);
+}
+
+/*
+ * One row of a menu: an icon and a label on the left, something small on the right.
+ * Used by the pages of the side panel, by its settings button, and by the values of a filter.
+ */
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+/* The pages and the settings button are a little taller than the values of a filter */
+.side-panel .menu-item {
+  padding: 7px 10px;
+  font-size: 0.8rem;
+}
+
+/* In the menu everything is written in plain white or black, under the pointer or not: the pages, their count, the settings */
+.side-panel .menu-item,
+.side-panel .menu-item:hover,
+.side-panel .menu-count {
+  color: var(--text-strong);
+}
+
+.menu-item:hover {
+  background: var(--item-hover);
+  color: var(--text-primary);
+}
+
+/* The page being shown, or the value a filter is set to */
+.menu-item[aria-current="page"],
+.menu-item[aria-checked="true"] {
+  background: var(--accent-blue-subtle);
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+}
+
+.menu-count {
+  font-family: var(--font-jetbrains);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.menu-item[aria-current="page"] .menu-count,
+.menu-item[aria-checked="true"] .menu-count {
+  color: inherit;
+}
+
+/* Says that a page of the menu is not built yet */
+.menu-tag {
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* A filter above the table: a button that reads "Sévérité : Toutes" and opens the list of its values */
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.filter-chip strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.filter-chip:hover,
+.filter-chip[aria-expanded="true"] {
+  border-color: var(--border-accent);
+  background: var(--surface-hover);
+}
+
+/* Set to a value: tinted like a selected tile */
+.filter-chip[data-active="true"] {
+  border-color: var(--border-accent);
+  background: var(--accent-blue-subtle);
+}
+
+.filter-chip[data-active="true"] strong {
+  color: var(--text-accent);
+}
+
+/* The list of a filter opens under its button */
+.filter-item {
+  position: relative;
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 230px;
+  max-width: calc(100vw - 32px);
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.1s ease-out;
+}
+
+/* On a narrow screen a list under its button would run off the right edge:
+   it opens under the whole row of filters instead, as wide as the panel. */
+@media (max-width: 640px) {
+  .filter-item {
+    position: static;
+  }
+
+  .filter-menu {
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* Settings menu: opens above the button at the bottom of the side panel */
+
+.settings-menu {
+  position: absolute;
+  /* Beside the strip it would take its resize pointer */
+  cursor: default;
+  left: 8px;
+  right: 10px;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.12s ease-out;
+}
+
+.settings-menu .section-label {
+  padding: 0 2px 6px;
+}
+
+/* One setting under the other */
+.settings-menu > div + div {
+  margin-top: 12px;
+}
+
+/* Two or more options side by side, one of them selected */
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-input);
+  box-shadow: var(--shadow-input-inset);
+}
+
+.segmented button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.segmented button:hover {
+  background: var(--item-hover);
+}
+
+.segmented button[aria-checked="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Plain text button */
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.text-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* Severity: a colored dot beside a label in the normal text color. --tone is set inline. */
+
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.severity-dot {
+  --tone: var(--text-tertiary);
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+/* State of an alert: an icon and a label in the color of the state. data-status is new, acknowledged or closed. */
+
+.status {
+  --tone: var(--status-closed);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tone);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status[data-status="new"] {
+  --tone: var(--status-new);
+}
+
+.status[data-status="acknowledged"] {
+  --tone: var(--status-acknowledged);
+}
+
+/* On a light row the icon is drawn thicker, and in the one tone of its label rather than in glass */
+[data-theme="light"] .status[data-status] svg {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+/* Alerts table */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.data-table th {
+  padding: 10px 14px;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 9px 14px;
+  border-top: 1px solid var(--border-default);
+}
+
+.data-table tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+/* Confidence meter */
+
+.meter {
+  width: 72px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--meter-track);
+}
+
+/* --mix is set inline: 0% at the low end of the scale, 100% at the high end */
+.meter > span {
+  --mix: 100%;
+  --fill: color-mix(in oklab, var(--meter-high) var(--mix), var(--meter-low));
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fill);
+}
+
+/* Entrance animations */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-base);
+}
+
+.animate-slide-up {
+  animation: slideUp var(--transition-base) both;
+}
+
+/* What stands in for something that is loading: a dash for a count, a message for the table.
+   It is not drawn for its first 400 ms, then it fades in. What loads faster than that, as on a reload of the page,
+   never shows it, so nothing blinks. */
+.show-if-slow {
+  animation: fadeIn var(--transition-base) 400ms both;
+}
+
+/*
+ * Depth
+ *
+ * Everything that makes the dashboard look built out of physical parts is here, so that it can be tuned in one place.
+ * The light comes from above. The menu, the tiles and the bars of a panel are made of one material (--sidebar-bg);
+ * the rows of the table lie in their panel, a little lower. Five kinds of parts:
+ *   - raised: the menu, panels, tiles, bars, buttons. Lit toward the top, shaded toward the bottom, a shadow under them.
+ *   - selected: a raised key of blue glass, as on early iOS and Mac OS X: a see-through blue with a reflection
+ *     on its upper half. Nothing glows around it. The accent icons and the confidence bar are of the same glass.
+ *   - pushed in: a button while it is held down, a filter or the settings while their list is open. Shaded from the top edge.
+ *   - hollow: tracks and groups of options. Darker than the surface, shaded inside.
+ *   - carved: the lines between parts and between rows, the small labels.
+ * The tones are the --bevel-*, --raise-*, --key-*, --face*, --tile-*, --selected-*, --pressed-*, --well-*,
+ * --slab-*, --cast-*, --groove* and --rule-* tokens of each theme.
+ */
+
+/* ---- Raised slabs: panels, the lists that open over the page.
+        A panel has the edge of the menu: a dark line, and a lit one just inside it. */
+
+.panel {
+  border-color: var(--bevel-dark);
+  box-shadow: var(--slab-shadow);
+}
+
+.filter-menu,
+.settings-menu {
+  box-shadow: var(--slab-shadow), var(--shadow-lg);
+}
+
+/* ---- The menu: one tall face of the material. It has the sheen of the bars of a panel, spread over a longer
+        distance: lit near its top, shaded near its bottom. It stands above the page and shades it along its edge. */
+
+.side-panel,
+.side-rail {
+  border-right-color: var(--bevel-dark);
+  background:
+    linear-gradient(180deg, var(--face-lit) 0, transparent 120px, transparent calc(100% - 200px), var(--face-shade) 100%),
+    var(--sidebar-bg);
+  box-shadow: inset 0 1px 0 var(--bevel-light), inset -1px 0 0 var(--bevel-light), 6px 0 18px -6px var(--bevel-dark);
+}
+
+/* ---- Tiles: keys made of the same material */
+
+.stat-tile {
+  background: var(--face), var(--sidebar-bg);
+  box-shadow: var(--face-edge), var(--tile-drop);
+}
+
+/* Under the pointer: the tone of a row of the table under the pointer, like everything that can be picked
+   (see "Under the pointer") */
+.stat-tile:hover {
+  background: linear-gradient(var(--surface-hover), var(--surface-hover)), var(--face), var(--sidebar-bg);
+}
+
+/* Selected: the tile is under blue glass (see "Selected" below). Its label and its number stay as they are,
+   plain white or black; its icon stays blue. */
+.stat-tile[aria-pressed="true"] {
+  border-color: var(--selected-border);
+  background: var(--selected-face), var(--face), var(--sidebar-bg);
+  color: var(--selected-text);
+  text-shadow: var(--selected-text-shadow);
+  box-shadow: var(--selected-edge), var(--tile-drop);
+}
+
+.stat-tile[aria-pressed="true"] .stat-label {
+  color: inherit;
+  text-shadow: inherit;
+}
+
+.stat-tile[aria-pressed="true"] svg {
+  stroke: var(--glass-icon-selected);
+  filter: drop-shadow(var(--selected-text-shadow));
+}
+
+/* Held down: the key sinks */
+.stat-tile:active {
+  box-shadow: var(--pressed-shadow);
+}
+
+.stat-tile:active > * {
+  transform: translateY(2px);
+}
+
+/* The number is engraved in the tile, barely: its upper part is in the shade of the cut, the rim above it is dark,
+   the lip under it catches a little light.
+   Its face is a background cut to the shape of the digits, so the rim and the lip have to be a filter:
+   a text shadow would be drawn over that face instead of around it. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .stat-value {
+    background: var(--number-face);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: var(--number-depth);
+  }
+}
+
+.stat-tile svg {
+  filter: drop-shadow(0 1px 0 var(--bevel-dark));
+}
+
+/* ---- Accent icons are drawn in blue glass: light at their top, deeper at their bottom.
+        The gradient is defined once, in App.tsx; the accent color is what shows if it is missing. */
+
+.stat-tile svg,
+.status[data-status="new"] svg {
+  stroke: url(#glass-blue) var(--accent-blue);
+}
+
+/* ---- The bars of a panel, made of that material too.
+        The header is plain, with only its top edge lit, so that over a table it and the strip of column names
+        are one bar. The footer is plain too: with the edge of the panel under it, a sheen of its own made two layers. */
+
+.panel-header {
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  background: linear-gradient(180deg, var(--face-lit), transparent 14px), var(--sidebar-bg);
+  box-shadow: inset 0 1px 0 var(--bevel-light);
+}
+
+.data-table thead th {
+  background: var(--sidebar-bg);
+}
+
+.panel-footer {
+  border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
+  background: var(--sidebar-bg);
+}
+
+/* ---- The rows of the table lie in the panel, lower than its bars, which shade the first of them.
+        They are plain: only the line between two rows is carved. */
+
+.data-table tbody td {
+  border-top-color: var(--rule-dark);
+  box-shadow: inset 0 1px 0 var(--rule-light);
+}
+
+.data-table tbody tr:first-child td {
+  border-top-color: var(--bevel-dark);
+  box-shadow: inset 0 7px 6px -6px var(--cast-shadow);
+}
+
+/* ---- Buttons: a sheen over the surface they sit on, so they take its color and never look gray */
+
+.glow-btn,
+.filter-chip {
+  background: linear-gradient(180deg, var(--raise-top), var(--raise-bottom));
+  box-shadow: var(--raise-shadow);
+}
+
+.glow-btn:hover:not(:disabled) {
+  box-shadow: var(--raise-shadow), var(--shadow-glow);
+}
+
+.filter-chip:hover {
+  background: linear-gradient(180deg, var(--raise-top), var(--raise-bottom)), linear-gradient(var(--item-hover), var(--item-hover));
+}
+
+.glow-btn:disabled {
+  background: none;
+  box-shadow: none;
+}
+
+/* ---- Under the pointer: what can be picked takes the tone that a row of the table takes, a little stronger
+        (--item-hover), and nothing else: it stays flat, nothing rises, no line is drawn around it. The rows of a
+        menu, the icons of the strip and the options of the settings need no rule here for that. A filter has a
+        relief of its own, and the tone is laid over it; so does a tile, which keeps the fainter tone of the rows
+        (--surface-hover). A selected part keeps its glass (see below). */
+
+/*
+ * ---- Selected: a key of blue glass, as on early iOS and Mac OS X
+ * The page shown, the value a filter is set to, a filter that is set, the option chosen in the settings.
+ * It stands out of the surface instead of sinking into it. The blue is see-through, a reflection lies on its
+ * upper half and stops short at mid-height, its upper edge is lit. Nothing glows around it.
+ */
+
+.menu-item[aria-current="page"],
+.menu-item[aria-checked="true"],
+.rail-item[aria-current="page"],
+.filter-chip[data-active="true"],
+.glow-btn[data-active="true"],
+.segmented button[aria-checked="true"] {
+  border-color: var(--selected-border);
+  background: var(--selected-face);
+  color: var(--selected-text);
+  text-shadow: var(--selected-text-shadow);
+  box-shadow: var(--selected-edge), var(--key-drop);
+}
+
+/* What is written or drawn on a selected key has the color of its label, with the same thin shadow */
+.filter-chip[data-active="true"] strong,
+.menu-item[aria-current="page"] .menu-tag {
+  color: inherit;
+  text-shadow: inherit;
+}
+
+.menu-item[aria-current="page"] svg,
+.menu-item[aria-checked="true"] svg,
+.rail-item[aria-current="page"] svg,
+.filter-chip[data-active="true"] svg,
+.segmented button[aria-checked="true"] svg {
+  filter: drop-shadow(var(--selected-text-shadow));
+}
+
+/* ---- Pushed in: a button while it is held down, a filter or the settings while their list is open */
+
+.glow-btn:active:not(:disabled),
+.filter-chip:active,
+.filter-chip[aria-expanded="true"],
+.menu-item:active,
+.menu-item[aria-expanded="true"],
+.rail-item:active,
+.rail-item[aria-expanded="true"],
+.segmented button:active {
+  background: linear-gradient(180deg, var(--raise-bottom), var(--raise-top));
+  box-shadow: var(--pressed-shadow);
+}
+
+/* A selected key that is held down, or a set filter whose list is open, stays blue: its reflection gives way to a shade */
+.menu-item[aria-current="page"]:active,
+.menu-item[aria-checked="true"]:active,
+.rail-item[aria-current="page"]:active,
+.filter-chip[data-active="true"]:active,
+.filter-chip[data-active="true"][aria-expanded="true"],
+.segmented button[aria-checked="true"]:active {
+  background: var(--selected-face-pressed);
+}
+
+/* ---- Hollows */
+
+/* A group of options: a hollow in which the chosen option is a raised key */
+.segmented {
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+/* Confidence: a track cut into the row, and lying in it a bar with the reflection of the glass */
+.meter {
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+.meter > span {
+  background: var(--glass-shine), var(--fill);
+  box-shadow: 0 1px 1px var(--bevel-dark);
+}
+
+/* ---- Severity: a glass bead, a bright spot where the light hits it, darker toward its rim. No halo around it. */
+
+.severity-dot {
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.15) 26%, transparent 50%),
+    radial-gradient(circle, transparent 52%, rgba(0, 0, 0, 0.25) 100%),
+    var(--tone);
+  box-shadow: 0 1px 1px var(--bevel-dark);
+}
+
+/* ---- Carved lines */
+
+/* Under the header of a panel: the line of the menu. It straddles the edge of the header:
+   its dip and its cut are in the header, its lip is in what follows. */
+.panel-header::after {
+  bottom: -4px;
+  z-index: 1;
+  height: 9px;
+  background: var(--groove);
+}
+
+/* Over a table there is no line: the header and the strip of column names are one bar */
+.panel-header:has(+ * .data-table)::after {
+  content: none;
+}
+
+/* Above the footer of a panel */
+.panel-footer::before {
+  height: 9px;
+  background: var(--groove);
+}
+
+/* Text pressed into the surface */
+.data-table th,
+.section-label,
+.stat-label,
+.menu-tag {
+  text-shadow: var(--text-carved);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Its wait is not a motion and is kept; only its fade goes */
+  .show-if-slow {
+    animation: fadeIn 1ms 400ms both !important;
+  }
+}

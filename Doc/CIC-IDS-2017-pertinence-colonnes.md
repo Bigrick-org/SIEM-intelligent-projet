@@ -2,7 +2,7 @@
 
 Non. Les caractéristiques constantes, et celles qui répètent d'autres caractéristiques, sont non pertinentes. Un modèle ne peut rien apprendre d'une colonne constante, et un doublon n'apporte aucune information nouvelle.
 
-Les comptes ci-dessous sont le résultat de `analyze_feature_relevance.py` exécuté sur chaque CSV de `data/CIC-IDS-2017`. Le script retire les espaces des noms de colonnes et remplace les valeurs infinies par des valeurs manquantes. `Label` est la cible, donc elle ne fait pas partie des 78 caractéristiques.
+Les comptes ci-dessous sont le résultat de `analyze_feature_relevance.py` exécuté sur chaque CSV de `data/CIC-IDS-2017`. Le script retire les espaces des noms de colonnes, puis retire les lignes qui contiennent une valeur infinie ou une valeur manquante, comme le fait `build_dataset.py`. Le tableau compte les lignes qui restent dans chaque fichier. Les fichiers bruts contiennent 2 830 743 lignes au total. `Label` est la cible, donc elle ne fait pas partie des 78 caractéristiques.
 
 | Fichier | Lignes |
 | --- | ---: |
@@ -75,13 +75,17 @@ Ces colonnes ont deux valeurs distinctes dans au moins un fichier, et pas plus d
 
 Aucune autre colonne n'a 3 valeurs distinctes ou moins.
 
+## Colonne calculée à partir d'une autre
+
+`Packet Length Variance` devrait être le carré de `Packet Length Std`. Le script compte maintenant les lignes où ce n'est pas le cas (section « Square mismatches » de sa sortie). Ce compte n'a pas encore été relevé sur les fichiers réels, donc la colonne n'est pas dans la liste des colonnes à retirer. Si le compte est proche de 0, l'ajouter à `IRRELEVANT_COLUMNS` dans `build_dataset.py` et à la liste à la fin de cette note.
+
 ## Quoi utiliser pour un premier modèle
 
 Retirer les 13 colonnes listées à la fin de cette note. La même liste en marque deux autres comme facultatives. Entraîner sur les caractéristiques qui restent.
 
 ## Notes liées
 
-Les descriptions des attaques et le calendrier quotidien sont dans `CIC-IDS-2017-attaques.md`. Les définitions des colonnes sont dans `CIC-IDS-2017-definition-colones.md`.
+Les descriptions des attaques et le calendrier quotidien sont dans `CIC-IDS-2017-attaques.md`. Les définitions des colonnes sont dans `CIC-IDS-2017-definition-colonnes.md`.
 
 ## Colonnes à retirer
 
