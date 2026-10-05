@@ -18,8 +18,6 @@ interface Messages {
   menu: string
   hideMenu: string
   showMenu: string
-  connected: string
-  apiOffline: string
   pagesLabel: string
   pages: Record<PageId, string>
   comingSoon: string
@@ -30,7 +28,7 @@ interface Messages {
   themeDark: string
   language: string
   views: string
-  tiles: Record<'critical' | 'new' | 'acknowledged', { label: string; hint: string }>
+  tiles: Record<'critical' | 'new' | 'acknowledged' | 'closed', { label: string; hint: string }>
   alerts: string
   filters: string
   // What separates the name of a filter from its value: "Sévérité : Toutes", "Severity: All"
@@ -60,8 +58,6 @@ const fr: Messages = {
   menu: 'Menu',
   hideMenu: 'Masquer le menu',
   showMenu: 'Afficher le menu',
-  connected: 'Connecté',
-  apiOffline: 'API hors ligne',
   pagesLabel: 'Pages',
   pages: { overview: "Vue d'ensemble", alerts: 'Alertes', logs: 'Journaux', model: 'Modèle' },
   comingSoon: 'À venir',
@@ -76,6 +72,7 @@ const fr: Messages = {
     critical: { label: 'Critiques', hint: 'Afficher seulement les alertes critiques' },
     new: { label: 'Nouvelles', hint: 'Afficher seulement les alertes nouvelles' },
     acknowledged: { label: 'Prises en charge', hint: 'Afficher seulement les alertes prises en charge' },
+    closed: { label: 'Fermées', hint: 'Afficher seulement les alertes fermées' },
   },
   alerts: 'Alertes',
   filters: 'Filtres',
@@ -112,8 +109,6 @@ const en: Messages = {
   menu: 'Menu',
   hideMenu: 'Hide the menu',
   showMenu: 'Show the menu',
-  connected: 'Connected',
-  apiOffline: 'API offline',
   pagesLabel: 'Pages',
   pages: { overview: 'Overview', alerts: 'Alerts', logs: 'Logs', model: 'Model' },
   comingSoon: 'Soon',
@@ -128,6 +123,7 @@ const en: Messages = {
     critical: { label: 'Critical', hint: 'Show only the critical alerts' },
     new: { label: 'New', hint: 'Show only the new alerts' },
     acknowledged: { label: 'Acknowledged', hint: 'Show only the acknowledged alerts' },
+    closed: { label: 'Closed', hint: 'Show only the closed alerts' },
   },
   alerts: 'Alerts',
   filters: 'Filters',

@@ -42,12 +42,14 @@ function Choice<T extends string>({ id, title, value, options, onChange }: Choic
 }
 
 interface SettingsMenuProps {
+  // In the strip of a hidden menu: the button is only the icon, and the settings open beside the strip
+  compact?: boolean
   theme: Theme
   onThemeChange: (theme: Theme) => void
 }
 
 // The last item of the side panel, and the menu that opens above it
-export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
+export function SettingsMenu({ compact = false, theme, onThemeChange }: SettingsMenuProps) {
   const { lang, setLang, t } = useI18n()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -74,9 +76,14 @@ export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
   const themeLabels: Record<Theme, string> = { light: t.themeLight, dark: t.themeDark }
 
   return (
-    <div ref={rootRef} className="side-panel-footer">
+    <div ref={rootRef} className={compact ? 'side-rail-footer' : 'side-panel-footer'}>
       {open && (
-        <div id="settings-menu" className="settings-menu" role="group" aria-label={t.settings}>
+        <div
+          id="settings-menu"
+          className={compact ? 'settings-menu settings-menu-beside' : 'settings-menu'}
+          role="group"
+          aria-label={t.settings}
+        >
           <Choice
             id="settings-theme"
             title={t.theme}
@@ -96,23 +103,37 @@ export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
         </div>
       )}
 
-      <button
-        type="button"
-        className="menu-item"
-        aria-expanded={open}
-        aria-controls="settings-menu"
-        onClick={() => setOpen(!open)}
-      >
-        <span className="flex items-center gap-2.5">
-          <IconSettings size={17} stroke={1.75} className="shrink-0" />
-          {t.settings}
-        </span>
-        <IconChevronUp
-          size={15}
-          stroke={1.75}
-          className={`text-text-tertiary transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
+      {compact ? (
+        <button
+          type="button"
+          className="rail-item"
+          aria-expanded={open}
+          aria-controls="settings-menu"
+          aria-label={t.settings}
+          title={t.settings}
+          onClick={() => setOpen(!open)}
+        >
+          <IconSettings size={18} stroke={1.75} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="menu-item"
+          aria-expanded={open}
+          aria-controls="settings-menu"
+          onClick={() => setOpen(!open)}
+        >
+          <span className="flex items-center gap-2.5">
+            <IconSettings size={17} stroke={1.75} className="shrink-0" />
+            {t.settings}
+          </span>
+          <IconChevronUp
+            size={15}
+            stroke={1.75}
+            className={`text-text-tertiary transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </button>
+      )}
     </div>
   )
 }
