@@ -40,7 +40,8 @@ IRRELEVANT_COLUMNS = [
 ]
 
 def find_files(data_dir):
-    return sorted(Path(data_dir).glob("*.csv"))
+    ##return sorted(Path(data_dir).glob("*.csv"))
+    return sorted(data_dir.glob("*.csv"))
 
 def read_raw_csv(file):
     """
