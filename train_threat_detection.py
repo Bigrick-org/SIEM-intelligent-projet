@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression, SGDClassifier
@@ -22,6 +23,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
+
+from confusion_matrix import plot_confusion_matrix
 
 from build_dataset import DB_PATH, TABLE_NAME
 
@@ -35,7 +38,7 @@ def load_logs(db_path=DB_PATH, table_name=TABLE_NAME):
     db_path = Path(db_path)
     if not db_path.is_file():
         raise FileNotFoundError(
-            f"{db_path} was not found. Run read_csv.py to build it."
+            f"{db_path} was not found. Run build_dataset.py to build it."
         )
     with sqlite3.connect(db_path) as connection:
         logs = pd.read_sql_query(f'SELECT * FROM "{table_name}"', connection)
@@ -139,6 +142,17 @@ def main():
             random_state=RANDOM_STATE
         )
     model.fit(x_train, y_train, sample_weight=sample_weight)
+    y_pred = model.predict(x_test)
+ 
+    # Keep BENIGN and change  all others to ATTACK
+    binary_true = np.where(y_test == "BENIGN", "BENIGN", "ATTACK")
+    binary_pred = np.where(y_pred == "BENIGN", "BENIGN", "ATTACK")
+    plot_confusion_matrix(
+        binary_true, 
+        binary_pred, 
+        ["BENIGN", "ATTACK"], 
+        accuracy_score(binary_true, binary_pred)
+    )
 
     save_model(model,MODEL_PATH.with_name(f"threat_detector_{model_name}.joblib"))
     scores.extend(score_model(model_name, model, x_test, y_test))
