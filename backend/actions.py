@@ -14,6 +14,7 @@ An action can be applied to more than one alert at once:
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from backend import verdicts_file
 from backend.incidents import refresh as refresh_incidents
 
 ACTIONS = ("acknowledge", "close", "reopen", "comment", "review")
@@ -171,6 +172,8 @@ def record(connection, ids, action, analyst, verdict, comment, batch, moment, in
     # The incidents of these alerts show their new state
     refresh_incidents(connection, touched)
     connection.commit()
+    if verdict or action == "reopen":
+        verdicts_file.export(connection)
     return changed.rowcount if changed else len(ids)
 
 

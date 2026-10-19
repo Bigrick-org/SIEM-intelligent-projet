@@ -1,0 +1,16 @@
+model;label;precision;recall;f1-score;support;accuracy;macro_f1;weighted_f1
+hist_gradient_boosting;BENIGN;1,00;0,96;0,98;9554;0,98;0,90;0,98
+hist_gradient_boosting;Bot;0,75;1,00;0,86;6;0,98;0,90;0,98
+hist_gradient_boosting;DDoS;0,50;1,00;0,67;180;0,98;0,90;0,98
+hist_gradient_boosting;DoS GoldenEye;1,00;0,95;0,98;64;0,98;0,90;0,98
+hist_gradient_boosting;DoS Hulk;0,98;1,00;0,99;960;0,98;0,90;0,98
+hist_gradient_boosting;DoS slowloris;1,00;1,00;1,00;56;0,98;0,90;0,98
+hist_gradient_boosting;FTP-Patator;0,64;0,99;0,78;306;0,98;0,90;0,98
+hist_gradient_boosting;Infiltration;1,00;1,00;1,00;4750;0,98;0,90;0,98
+hist_gradient_boosting;PortScan;0,86;1,00;0,93;38;0,98;0,90;0,98
+hist_gradient_boosting;SSH-Patator;1,00;1,00;1,00;6;0,98;0,90;0,98
+hist_gradient_boosting;Web Attack - Brute Force;0,33;1,00;0,50;1;0,98;0,90;0,98
+hist_gradient_boosting;Web Attack - Sql Injection;1,00;1,00;1,00;1;0,98;0,90;0,98
+hist_gradient_boosting;Web Attack - XSS;0,95;0,98;0,96;167;0,98;0,90;0,98
+hist_gradient_boosting;macro avg;0,85;0,99;0,90;16089;0,98;0,90;0,98
+hist_gradient_boosting;weighted avg;0,98;0,98;0,98;16089;0,98;0,90;0,98

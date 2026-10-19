@@ -36,6 +36,7 @@ import numpy as np
 import pandas as pd
 from sklearn.utils.class_weight import compute_sample_weight
 
+from backend import verdicts_file
 from backend.alert_features import FEATURES
 from backend.db import connect
 from backend.triage import BENIGN, MODEL_PATH, RETRAIN_MINIMUM_VERDICTS, SIGNATURE_COUNTS_PATH
@@ -81,10 +82,10 @@ def verdict_rows():
     frame = pd.DataFrame(records, columns=[*FEATURES, LABEL, "weekday"])
     if frame.empty:
         return frame
-    # At most MOST_PER_SIGNATURE alerts of each signature and label, drawn at random
-    return (frame.groupby(["signature_id", LABEL], group_keys=False)
-            .apply(lambda group: group.sample(min(len(group), MOST_PER_SIGNATURE), random_state=RANDOM_STATE))
-            .reset_index(drop=True))
+    # At most MOST_PER_SIGNATURE alerts of each signature and label, drawn at random: shuffled, then the first of
+    # each group (an apply on the groups would drop the grouping columns since pandas 3)
+    shuffled = frame.sample(frac=1, random_state=RANDOM_STATE)
+    return shuffled.groupby(["signature_id", LABEL], sort=False).head(MOST_PER_SIGNATURE).reset_index(drop=True)
 
 
 def train(x, y):
@@ -109,6 +110,10 @@ def agreement(model, counts, rows):
 
 def main(job=None):
     say(stage="verdicts", progress=0.02, message="Reading the verdicts of the analysts")
+    with connect() as connection:
+        read_back = verdicts_file.read_back(connection)
+    if read_back:
+        say(message=f"{read_back} alerts got their verdict back from {verdicts_file.PATH.name}")
     verdicts = verdict_rows()
     if len(verdicts) < MINIMUM_VERDICTS:
         count = len(verdicts)

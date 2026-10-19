@@ -1,3 +1,4 @@
 # The shell script of the setup must keep its line endings on every system: with CRLF, bash on Linux and macOS
 # refuses it
 *.sh text eol=lf
+*.joblib binary
