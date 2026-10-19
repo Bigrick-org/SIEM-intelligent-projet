@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
-from backend import actions, ai_analyst, assistant, jobs, llm_health, reports, runtime, second_opinion
+from backend import actions, ai_analyst, assistant, assistant_scopes, jobs, llm_health, reports, runtime, second_opinion
 from backend.db import connect
 from backend.incidents import current, start_incident_builder, start_incident_namer, summaries_of
 from backend.llm import TRUNCATED, CallFailed, models_from_settings
@@ -28,7 +28,7 @@ from backend.review import start_review_sampler
 from backend.routes import incidents as incident_routes
 from backend.routes import settings as settings_routes
 from backend.routes import work as work_routes
-from backend.schemas import (ActionRequest, ActionResult, ActivityPage, AlertDetail, AlertPage, ChatRequest, Severity,
+from backend.schemas import (ActionRequest, ActionResult, ActivityPage, AlertDetail, AlertPage, ChatRequest, ChatScope, Severity,
                              Stats, Status)
 from backend.stream import start_from_environment
 from backend.summaries import start_title_writer, with_titles
@@ -196,31 +196,40 @@ def assistant_status():
     return runtime.assistant_status()
 
 
+@app.post("/api/chat")
+def chat(request: ChatRequest):
+    """
+    The answer of the assistant to the last question about what the analyst is looking at (request.scope), as it is
+    written: one JSON object per line, {"type": "text", "text": ...} for each piece, then {"type": "done"}
+    ({"type": "done", "truncated": true} when the length limit cut the answer), or {"type": "error", "message": ...}
+    """
+    if request.scope is None:
+        raise HTTPException(status_code=422, detail="The question needs a scope: the page the analyst is looking at")
+    return answer_about(request.scope, request)
+
+
 @app.post("/api/alerts/{alert_id}/chat")
 def chat_about_alert(alert_id: int, request: ChatRequest):
-    """
-    The answer of the assistant to the last question, as it is written: one JSON object per line,
-    {"type": "text", "text": ...} for each piece, then {"type": "done"} ({"type": "done", "truncated": true} when the
-    length limit cut the answer), or {"type": "error", "message": ...}
-    """
-    detail = alert_detail(alert_id)
+    """The same, about one alert"""
+    return answer_about(ChatScope(page="alert", id=alert_id), request)
+
+
+def answer_about(scope, request):
     models = runtime.models
     if models is None:
         raise HTTPException(status_code=503, detail="No language model: LLM_PROVIDER is not set")
     if request.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail="The conversation must end with a question")
-    title = detail["summary_fr"] if request.lang == "fr" else detail["summary_en"]
     messages = [message.model_dump() for message in request.messages]
-    # What the model is given about the alert (backend/assistant.py)
-    with connect() as connection:
-        pack = assistant.evidence(connection, detail, title)
+    # What the model is given about the page and what to help with there (backend/assistant_scopes.py)
+    focus, pack, cuts, version = assistant_scopes.pack_for(scope, request.lang)
 
     def lines():
         truncated = False
         # While the analyst waits, the work in the background (titles, incidents) does not use the model
         with models.foreground():
             try:
-                for text in assistant.answer(models, pack, messages, request.lang):
+                for text in assistant.answer(models, pack, messages, request.lang, focus, cuts, version):
                     if text is TRUNCATED:
                         truncated = True
                         continue

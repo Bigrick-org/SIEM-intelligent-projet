@@ -510,7 +510,6 @@ button {
 .text-btn:focus-visible,
 .stat-tile:focus-visible,
 .rail-logo:focus-visible,
-.agent-launcher:focus-visible,
 .check-row:focus-visible,
 .settings-input:focus-visible,
 .segmented button:focus-visible {
@@ -840,9 +839,12 @@ button {
   justify-content: center;
   width: 38px;
   height: 34px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
+  background: transparent;
   color: var(--text-strong);
+  cursor: pointer;
   transition: all 0.15s ease;
 }
 
@@ -850,7 +852,8 @@ button {
   background: var(--item-hover);
 }
 
-.rail-item[aria-current="page"] {
+.rail-item[aria-current="page"],
+.rail-item[aria-pressed="true"] {
   background: var(--accent-blue-subtle);
   border-color: var(--border-accent);
   color: var(--text-accent);
@@ -924,9 +927,10 @@ button {
   color: var(--text-primary);
 }
 
-/* The page being shown, or the value a filter is set to */
+/* The page being shown, the value a filter is set to, or the assistant while it is open */
 .menu-item[aria-current="page"],
-.menu-item[aria-checked="true"] {
+.menu-item[aria-checked="true"],
+.menu-item[aria-pressed="true"] {
   background: var(--accent-blue-subtle);
   border-color: var(--border-accent);
   color: var(--text-accent);
@@ -1425,37 +1429,34 @@ button {
 }
 
 /*
- * The assistant: a button in the bottom right corner of the window opens it in a panel that floats over the page,
- * in the same corner. The panel holds the conversation, and under it the question being written.
- * Both stay under the menu that opens over the page on a narrow screen.
+ * The assistant: a column docked to the right edge of the window, beside the page, that the key at the bottom of
+ * the menu opens. It takes its own width, so it never covers the page. The panel in it holds the conversation,
+ * and under it the question being written. On a narrow screen there is no room beside the page: the panel floats
+ * over it, in the bottom right corner, under the menu that opens over the page.
  */
 
-.agent-launcher {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
+.assistant-dock {
+  position: sticky;
+  top: 0;
   z-index: 30;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--bevel-dark);
-  border-radius: var(--radius-lg);
-  transition: background var(--transition-fast);
+  flex-shrink: 0;
+  width: 400px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 12px 12px 12px 0;
+}
+
+.assistant-dock[hidden] {
+  display: none;
 }
 
 .agent-panel {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 30;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  width: 420px;
-  max-width: calc(100vw - 32px);
-  height: min(620px, calc(100vh - 40px));
-  height: min(620px, calc(100dvh - 40px));
+  min-width: 0;
+  min-height: 0;
   animation: slideUp 0.15s ease-out;
 }
 
@@ -1463,7 +1464,7 @@ button {
   outline: none;
 }
 
-/* The title, the model and the button that closes the panel stay on one line */
+/* The title and the button that closes the panel stay on one line */
 .agent-panel .panel-header {
   flex-wrap: nowrap;
 }
@@ -1472,19 +1473,40 @@ button {
   flex-shrink: 0;
 }
 
-/* On a phone the panel takes the width of the window, less its margins, and nearly its height */
-@media (max-width: 560px) {
-  .agent-launcher {
-    right: 16px;
-    bottom: 16px;
+/* Under the title: what the assistant is asked about, and the model that answers */
+.agent-about {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 16px 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.agent-about .model {
+  flex-shrink: 0;
+  font-family: var(--font-jetbrains);
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+/* On a narrow screen the panel floats over the page: the dock takes no room */
+@media (max-width: 767px) {
+  .assistant-dock {
+    position: static;
+    width: 0;
+    height: 0;
+    padding: 0;
   }
 
   .agent-panel {
-    left: 16px;
+    position: fixed;
     right: 16px;
     bottom: 16px;
-    width: auto;
-    max-width: none;
+    left: 16px;
+    z-index: 30;
     height: calc(100vh - 32px);
     height: calc(100dvh - 32px);
   }
@@ -2769,8 +2791,7 @@ button {
   .side-rail,
   .side-backdrop,
   .alert-toolbar,
-  .agent-launcher,
-  .agent-panel {
+  .assistant-dock {
     display: none !important;
   }
 
@@ -3407,25 +3428,6 @@ button {
   transform: translateY(2px);
 }
 
-/* ---- The button of the assistant: a key of that material too, standing above the page like a tile */
-
-.agent-launcher {
-  background: var(--face), var(--sidebar-bg);
-  box-shadow: var(--face-edge), var(--tile-drop);
-}
-
-.agent-launcher:hover {
-  background: linear-gradient(var(--item-hover), var(--item-hover)), var(--face), var(--sidebar-bg);
-}
-
-.agent-launcher:active {
-  box-shadow: var(--pressed-shadow);
-}
-
-.agent-launcher:active svg {
-  transform: translateY(1px);
-}
-
 /* The number is engraved in the tile, barely: its upper part is in the shade of the cut, the rim above it is dark,
    the lip under it catches a little light.
    Its face is a background cut to the shape of the digits, so the rim and the lip have to be a filter:
@@ -3446,7 +3448,6 @@ button {
 
 .stat-tile svg,
 .kpi-card-icon,
-.agent-launcher svg,
 .agent-icon {
   filter: drop-shadow(0 1px 0 var(--bevel-dark));
 }
@@ -3469,7 +3470,6 @@ button {
 
 .stat-tile svg,
 .status[data-status="new"] svg,
-.agent-launcher svg,
 .agent-icon {
   stroke: url(#glass-blue) var(--accent-blue);
 }
@@ -3545,7 +3545,9 @@ button {
 
 .menu-item[aria-current="page"],
 .menu-item[aria-checked="true"],
+.menu-item[aria-pressed="true"],
 .rail-item[aria-current="page"],
+.rail-item[aria-pressed="true"],
 .filter-chip[data-active="true"],
 .glow-btn[data-active="true"],
 .segmented button[aria-checked="true"] {
@@ -3564,7 +3566,9 @@ button {
 
 .menu-item[aria-current="page"] svg,
 .menu-item[aria-checked="true"] svg,
+.menu-item[aria-pressed="true"] svg,
 .rail-item[aria-current="page"] svg,
+.rail-item[aria-pressed="true"] svg,
 .filter-chip[data-active="true"] svg,
 .segmented button[aria-checked="true"] svg {
   filter: drop-shadow(var(--selected-text-shadow));

@@ -44,7 +44,7 @@ Clicking a row opens the alert (address `#/alertes/<id>`). The page gives:
 
 The other sections sit side by side, in as many columns as the window width allows, and the columns end at the same height.
 
-The assistant is in a bubble: the button at the bottom right of the window opens it over the page, and Escape or the close button closes it. Each alert's conversation is kept during the visit, and an answer in progress continues while the bubble is closed.
+The assistant answers about this alert in its column beside the page (see "The assistant on every page" below). Each alert's conversation is kept during the visit, and an answer in progress continues while the column is closed.
 
 The code gives it a case file on this alert, and nothing else (`evidence()` in `backend/assistant.py`):
 
@@ -52,11 +52,31 @@ The code gives it a case file on this alert, and nothing else (`evidence()` in `
 - its incident: its kind, its chains, its hosts, the number of its alerts and of those still open;
 - what the analysts did with this alert, and their latest conclusions (verdicts and notes) on the alerts of the same signature and the same source. The prompt tells it that these are analysts' conclusions, not facts about this alert.
 
-The case file and the conversation are fitted to what the model holds (`LLM_CONTEXT_TOKENS`, or the length LM Studio announces for the loaded model): long traffic values are cut first, then the parts that matter least, then the oldest messages, and the case file says what was cut. When the length allowed for the answer cuts it, the bubble says so under the answer.
+The case file and the conversation are fitted to what the model holds (`LLM_CONTEXT_TOKENS`, or the length LM Studio announces for the loaded model): long traffic values are cut first, then the parts that matter least, then the oldest messages, and the case file says what was cut. When the length allowed for the answer cuts it, the panel says so under the answer.
 
-The model writes in Markdown (lists, bold, code), which the bubble formats (`frontend/src/components/Markdown.tsx`). The formatting is built element by element: no HTML from an answer is inserted into the page.
+The model writes in Markdown (lists, bold, code), which the panel formats (`frontend/src/components/Markdown.tsx`). The formatting is built element by element: no HTML from an answer is inserted into the page.
 
 An alert's data comes from network traffic and can contain text written by an attacker (URLs, user agents). It is given to the model as data to analyze, never as instructions, and the model has no tools: at worst, it gets its answer wrong.
+
+## The assistant on every page
+
+The assistant is on every page: the Assistant key at the bottom of the menu, beside Settings, opens it in a column docked to the right edge of the window. The column takes its own width and the page lays itself out beside it, so it never covers anything; on a narrow screen, where there is no room beside the page, the panel floats over it in the bottom right corner. Escape or the close button closes it; it stays open from one page to the next, and the conversation of each page, alert, incident or report is kept during the visit.
+
+The model answers about what the page shows: the browser sends, with each question, the page, the item open on it and the filters of its list (`frontend/src/assistant.ts`, `POST /api/chat` in `Doc/api.md`), and the code gathers what the page shows from the same tables the page reads (`backend/assistant_scopes.py`). The model retrieves nothing itself: it sees that pack and nothing else, and it changes nothing.
+
+| Page | What the model is given |
+| --- | --- |
+| An alert | The case file above. |
+| Alerts | The filters in force and the order of the list, the first 30 alerts of the list (signature, severity, state, endpoints, the triage decision and its probability, the verdict), and the counts of every alert by severity, state and signature. |
+| Incidents | The filters in force, the first 30 incidents of the list (kind, state, severity, attack, title, alerts and those still open, first and last packet, main chain), and the counts by kind and state. |
+| An incident | Its summary, its chains with most alerts, its machines, its signatures, what the classifier recognized, what the analysts did with it, and the second opinion of the model when it is shown (`Doc/incidents.md`). |
+| Dashboard | The figures of the page: what came in, what the triage did with it, the open incidents, the review sample, what the analysts did, the last twelve hours of the timeline, and the state of the parts. |
+| Detection | The rules, what each tier did, the classifier with its scores and its evaluation day by day, the 25 signatures with most alerts, the evaluations of the language models (their scores, not their cases), the feedback of the analysts, the retrainings and the recommendations. |
+| Reports | The list of the reports with the gate each one passed; on a report's page, the report itself: its figures, its incidents, its summary and the checks of that summary. |
+| Activity | The last 40 actions of the analysts, with their verdicts and notes, the alert and the incident of each. |
+| Settings | The settings as the page shows them (never the key, only whether the API accepts one) and the state of each step of the setup guide. |
+
+Each page's instructions tell the model what to help with there: which alerts deserve attention first, which incidents to open first, what a figure means, what a report leaves out, how to set a model up. The pack is fitted to what the model holds as the case file of an alert is, the lists being halved before anything else, and the prompt never grows past 16,000 tokens whatever the model holds: a page's evidence can be long (the Detection page is 140,000 tokens raw), and every question pays for the whole prompt.
 
 ## Monitoring the models
 
@@ -274,7 +294,7 @@ Un clic sur une ligne ouvre l'alerte (adresse `#/alertes/<id>`). La page donne :
 
 Les autres sections se placent côte à côte, en autant de colonnes que la largeur de la fenêtre le permet, et les colonnes finissent à la même hauteur.
 
-L'assistant est dans une bulle : le bouton en bas à droite de la fenêtre l'ouvre par-dessus la page, et Échap ou le bouton de fermeture la referme. La conversation de chaque alerte est gardée pendant la visite, et une réponse en cours continue quand la bulle est fermée.
+L'assistant répond sur cette alerte dans sa colonne à côté de la page (voir « L'assistant sur chaque page » plus bas). La conversation de chaque alerte est gardée pendant la visite, et une réponse en cours continue quand la colonne est fermée.
 
 Le code lui donne un dossier sur cette alerte, et rien d'autre (`evidence()` dans `backend/assistant.py`) :
 
@@ -282,11 +302,31 @@ Le code lui donne un dossier sur cette alerte, et rien d'autre (`evidence()` dan
 - son incident : son type, ses chaînes, ses machines, le nombre de ses alertes et de celles encore ouvertes ;
 - ce que les analystes ont fait de cette alerte, et leurs dernières conclusions (verdicts et notes) sur les alertes de la même signature et de la même source. La consigne lui dit que ce sont des conclusions d'analystes, pas des faits sur cette alerte.
 
-Le dossier et la conversation sont ajustés à ce que le modèle tient (`LLM_CONTEXT_TOKENS`, ou la longueur que LM Studio annonce pour le modèle chargé) : les longues valeurs du trafic sont coupées d'abord, puis les parties qui comptent le moins, puis les plus anciens messages, et le dossier dit ce qui a été coupé. Quand la longueur permise à la réponse la coupe, la bulle le dit sous la réponse.
+Le dossier et la conversation sont ajustés à ce que le modèle tient (`LLM_CONTEXT_TOKENS`, ou la longueur que LM Studio annonce pour le modèle chargé) : les longues valeurs du trafic sont coupées d'abord, puis les parties qui comptent le moins, puis les plus anciens messages, et le dossier dit ce qui a été coupé. Quand la longueur permise à la réponse la coupe, le panneau le dit sous la réponse.
 
-Le modèle écrit en Markdown (listes, gras, code), que la bulle met en forme (`frontend/src/components/Markdown.tsx`). La mise en forme est construite élément par élément : aucun HTML venu d'une réponse n'est inséré dans la page.
+Le modèle écrit en Markdown (listes, gras, code), que le panneau met en forme (`frontend/src/components/Markdown.tsx`). La mise en forme est construite élément par élément : aucun HTML venu d'une réponse n'est inséré dans la page.
 
 Les données d'une alerte viennent du trafic réseau et peuvent contenir du texte écrit par un attaquant (URL, agents utilisateurs). Elles sont données au modèle comme des données à analyser, jamais comme des instructions, et le modèle n'a aucun outil : au pire, il se trompe dans sa réponse.
+
+## L'assistant sur chaque page
+
+L'assistant est sur chaque page : la touche Assistant au bas du menu, à côté des réglages, l'ouvre dans une colonne accolée au bord droit de la fenêtre. La colonne prend sa propre largeur et la page se dispose à côté, si bien qu'il ne couvre jamais rien ; sur un écran étroit, où il n'y a pas de place à côté de la page, le panneau flotte par-dessus, dans le coin inférieur droit. Échap ou le bouton de fermeture le referme ; il reste ouvert d'une page à l'autre, et la conversation de chaque page, alerte, incident ou rapport est gardée pendant la visite.
+
+Le modèle répond sur ce que la page montre : le navigateur envoie, avec chaque question, la page, l'élément ouvert dessus et les filtres de sa liste (`frontend/src/assistant.ts`, `POST /api/chat` dans `Doc/api.md`), et le code rassemble ce que la page montre à partir des mêmes tables que la page lit (`backend/assistant_scopes.py`). Le modèle ne va rien chercher lui-même : il voit ce dossier et rien d'autre, et il ne change rien.
+
+| Page | Ce que le modèle reçoit |
+| --- | --- |
+| Une alerte | Le dossier ci-dessus. |
+| Alertes | Les filtres en vigueur et l'ordre de la liste, les 30 premières alertes de la liste (signature, sévérité, état, extrémités, la décision du triage et sa probabilité, le verdict), et les comptes de toutes les alertes par sévérité, état et signature. |
+| Incidents | Les filtres en vigueur, les 30 premiers incidents de la liste (type, état, sévérité, attaque, titre, alertes et celles encore ouvertes, premier et dernier paquet, chaîne principale), et les comptes par type et état. |
+| Un incident | Son résumé, ses chaînes aux plus d'alertes, ses machines, ses signatures, ce que le classifieur a reconnu, ce que les analystes en ont fait, et le second avis du modèle quand il est affiché (`Doc/incidents.md`). |
+| Tableau de bord | Les chiffres de la page : ce qui est arrivé, ce que le triage en a fait, les incidents ouverts, l'échantillon de contrôle, ce que les analystes ont fait, les douze dernières heures de la chronologie, et l'état des pièces. |
+| Détection | Les règles, ce que chaque étage a fait, le classifieur avec ses scores et son évaluation jour par jour, les 25 signatures aux plus d'alertes, les évaluations des modèles de langue (leurs scores, pas leurs cas), le retour des analystes, les réentraînements et les recommandations. |
+| Rapports | La liste des rapports avec la porte que chacun a passée ; sur la page d'un rapport, le rapport lui-même : ses chiffres, ses incidents, sa synthèse et les contrôles de cette synthèse. |
+| Journal | Les 40 dernières actions des analystes, avec leurs verdicts et leurs notes, l'alerte et l'incident de chacune. |
+| Réglages | Les réglages tels que la page les montre (jamais la clé, seulement si l'API en accepte une) et l'état de chaque étape du guide de mise en place. |
+
+La consigne de chaque page dit au modèle à quoi aider là : quelles alertes méritent l'attention d'abord, quels incidents ouvrir en premier, ce qu'un chiffre veut dire, ce qu'un rapport laisse de côté, comment mettre un modèle en place. Le dossier est ajusté à ce que le modèle tient comme celui d'une alerte, les listes étant réduites de moitié avant tout le reste, et l'invite ne dépasse jamais 16 000 jetons quoi que le modèle tienne : le dossier d'une page peut être long (la page Détection fait 140 000 jetons brute), et chaque question paie l'invite entière.
 
 ## Suivre les modèles
 

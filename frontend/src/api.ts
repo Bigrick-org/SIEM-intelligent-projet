@@ -599,6 +599,15 @@ export interface ChatMessage {
   content: string
 }
 
+// What the analyst is looking at when they ask (assistant.ts): a page, the item open on it, the filters of its list
+export type ScopePage = 'dashboard' | 'incidents' | 'incident' | 'alerts' | 'alert' | 'detection' | 'reports' | 'report' | 'journal' | 'settings'
+
+export interface ChatScope {
+  page: ScopePage
+  id?: number
+  filters?: Record<string, string | number | boolean>
+}
+
 export interface AlertPage {
   total: number
   items: Alert[]
@@ -759,9 +768,6 @@ export function fetchReport(id: number): Promise<Report> {
   return get(`/api/reports/${id}`)
 }
 
-// Ask the assistant about an alert. The answer arrives in pieces, passed to onText as they come.
-// The API sends one JSON object per line: {"type": "text", "text"}, then {"type": "done"} or {"type": "error"}.
-// It resolves to true when the length limit cut the answer.
 // refresh: the servers are asked again for their models now (one just downloaded or loaded)
 export function fetchSettings(refresh = false): Promise<SettingsView> {
   return get(refresh ? '/api/settings?refresh=true' : '/api/settings')
@@ -808,17 +814,20 @@ export function putTiers(tiers: Record<'2' | '3', TierChoice>): Promise<Settings
   return send('PUT', '/api/settings/tiers', { tiers })
 }
 
+// Ask the assistant about what the analyst is looking at. The answer arrives in pieces, passed to onText as they
+// come. The API sends one JSON object per line: {"type": "text", "text"}, then {"type": "done"} or {"type": "error"}.
+// It resolves to true when the length limit cut the answer.
 export async function streamChat(
-  id: number,
+  scope: ChatScope,
   messages: ChatMessage[],
   lang: 'fr' | 'en',
   onText: (text: string) => void,
   signal: AbortSignal,
 ): Promise<boolean> {
-  const response = await fetch(`/api/alerts/${id}/chat`, {
+  const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, lang }),
+    body: JSON.stringify({ scope, messages, lang }),
     signal,
   })
   if (!response.ok || !response.body) {

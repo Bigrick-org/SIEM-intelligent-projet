@@ -174,10 +174,25 @@ class ChatMessage(BaseModel):
     content: str = Field(min_length=1, max_length=8000)
 
 
+# The pages of the dashboard the assistant can be asked about, and the item open on one (backend/assistant_scopes.py)
+ScopePage = Literal["dashboard", "incidents", "incident", "alerts", "alert", "detection", "reports", "report", "journal",
+                    "settings"]
+
+
+class ChatScope(BaseModel):
+    page: ScopePage
+    # The alert, the incident or the report open on the page
+    id: int | None = None
+    # The filters of the list shown, as the page holds them
+    filters: dict[str, str | int | float | bool] | None = None
+
+
 class ChatRequest(BaseModel):
     # The whole conversation, kept by the browser, ending with the question of the analyst
     messages: list[ChatMessage] = Field(min_length=1, max_length=60)
     lang: Lang = "fr"
+    # What the analyst is looking at; the route of an alert sets it itself
+    scope: ChatScope | None = None
 
 
 # ---- Incidents (backend/routes/incidents.py)

@@ -4,7 +4,6 @@ import { useState, type CSSProperties } from 'react'
 import { STATUS_ICONS, VERDICT_TONES } from '../alertValues.ts'
 import { fetchAlert } from '../api.ts'
 import { AlertActions } from '../components/AlertActions.tsx'
-import { AlertChat } from '../components/AlertChat.tsx'
 import { AlertHistory } from '../components/AlertHistory.tsx'
 import { Bead } from '../components/charts.tsx'
 import { Columns } from '../components/Columns.tsx'
@@ -252,8 +251,6 @@ export function AlertDetailPage({ alertId }: { alertId: number }) {
           <pre className="raw-json">{JSON.stringify(alert.siem, null, 2)}</pre>
         </Section>
       )}
-
-      <AlertChat alertId={alert.id} />
     </div>
   )
 }

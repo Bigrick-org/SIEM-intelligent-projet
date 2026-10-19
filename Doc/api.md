@@ -156,18 +156,25 @@ Says whether the assistant can answer, and which models serve tiers 2 and 3.
 
 `error` explains why the assistant is not available: `LLM_PROVIDER` not set, server stopped, no chat model, requested model missing. `tierN_context` is the number of tokens the tier's model holds; `tierN_paused_until`, the time (in Unix seconds) until which a tier is paused after repeated failures (see `Doc/assistant.md`).
 
-### `POST /api/alerts/{id}/chat`
+### `POST /api/chat`
 
-Asks the assistant a question about an alert. The browser keeps the conversation and sends it whole, the latest question last:
+Asks the assistant a question about what the analyst is looking at. The browser keeps the conversation and sends it whole, the latest question last, with the scope: the page, the item open on it (`id`) and the filters of its list as the page holds them (`filters`, the query parameters of `GET /api/alerts` or `GET /api/incidents`):
 
 ```json
 {
-  "messages": [{ "role": "user", "content": "Cette alerte est-elle une vraie attaque ?" }],
+  "scope": { "page": "incidents", "filters": { "kind": "attack", "status": "open" } },
+  "messages": [{ "role": "user", "content": "Lequel ouvrir en premier ?" }],
   "lang": "fr"
 }
 ```
 
+`page` is one of `dashboard`, `incidents`, `incident`, `alerts`, `alert`, `detection`, `reports`, `report`, `journal` and `settings`; `incident`, `alert` and `report` take the `id` of the item. What the model is given for each page is in `Doc/assistant.md` ("The assistant on every page"). Answers 404 for an item that does not exist.
+
 The answer arrives as it is written, one JSON object per line (`application/x-ndjson`): `{"type": "text", "text": "..."}` for each chunk, then `{"type": "done", "truncated": false}` (`truncated` is `true` when the length allowed to the model cut the answer), or `{"type": "error", "message": "..."}` if the model cannot answer. Answers 503 if no model is configured.
+
+### `POST /api/alerts/{id}/chat`
+
+The same, about one alert: the body has no scope.
 
 ### `GET /api/stats`
 
@@ -449,18 +456,25 @@ Dit si l'assistant peut répondre, et quels modèles servent les étages 2 et 3.
 
 `error` explique pourquoi l'assistant n'est pas disponible : `LLM_PROVIDER` non défini, serveur arrêté, aucun modèle de conversation, modèle demandé absent. `tierN_context` est le nombre de jetons que le modèle de l'étage tient ; `tierN_paused_until`, le moment (en secondes Unix) jusqu'auquel un étage est en pause après des échecs répétés (voir `Doc/assistant.md`).
 
-### `POST /api/alerts/{id}/chat`
+### `POST /api/chat`
 
-Pose une question à l'assistant sur une alerte. Le navigateur garde la conversation et l'envoie entière, la dernière question à la fin :
+Pose une question à l'assistant sur ce que l'analyste regarde. Le navigateur garde la conversation et l'envoie entière, la dernière question à la fin, avec la portée : la page, l'élément ouvert dessus (`id`) et les filtres de sa liste tels que la page les tient (`filters`, les paramètres de `GET /api/alerts` ou de `GET /api/incidents`) :
 
 ```json
 {
-  "messages": [{ "role": "user", "content": "Cette alerte est-elle une vraie attaque ?" }],
+  "scope": { "page": "incidents", "filters": { "kind": "attack", "status": "open" } },
+  "messages": [{ "role": "user", "content": "Lequel ouvrir en premier ?" }],
   "lang": "fr"
 }
 ```
 
+`page` vaut `dashboard`, `incidents`, `incident`, `alerts`, `alert`, `detection`, `reports`, `report`, `journal` ou `settings` ; `incident`, `alert` et `report` prennent l'`id` de l'élément. Ce que le modèle reçoit pour chaque page est dans `Doc/assistant.md` (« L'assistant sur chaque page »). Répond 404 pour un élément qui n'existe pas.
+
 La réponse arrive au fil de son écriture, un objet JSON par ligne (`application/x-ndjson`) : `{"type": "text", "text": "..."}` pour chaque morceau, puis `{"type": "done", "truncated": false}` (`truncated` vaut `true` quand la longueur permise au modèle a coupé la réponse), ou `{"type": "error", "message": "..."}` si le modèle ne peut pas répondre. Répond 503 si aucun modèle n'est configuré.
+
+### `POST /api/alerts/{id}/chat`
+
+La même chose, sur une alerte : le corps n'a pas de portée.
 
 ### `GET /api/stats`
 

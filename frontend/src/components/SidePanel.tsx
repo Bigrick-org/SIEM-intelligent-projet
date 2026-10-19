@@ -1,3 +1,4 @@
+import { IconSparkles } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
 import { formatNumber } from '../format.ts'
 import { useI18n } from '../i18n.ts'
@@ -12,11 +13,15 @@ interface SidePanelProps {
   onClose: () => void
   // Total number of alerts, shown beside the page that lists them
   alertCount: number | undefined
+  // The assistant beside the page (components/Assistant.tsx): whether it is open, and the key that opens or closes it
+  assistantOpen: boolean
+  onAssistant: () => void
 }
 
 // The menu, from the top of the window to the bottom: the logo and the button that hides the menu, one link per
-// page, and the settings. A line carved into the surface (.groove) separates the three parts.
-export function SidePanel({ current, onNavigate, onClose, alertCount }: SidePanelProps) {
+// page, and at the bottom the assistant and the settings. A line carved into the surface (.groove) separates the
+// three parts.
+export function SidePanel({ current, onNavigate, onClose, alertCount, assistantOpen, onAssistant }: SidePanelProps) {
   const { lang, t } = useI18n()
 
   return (
@@ -50,6 +55,12 @@ export function SidePanel({ current, onNavigate, onClose, alertCount }: SidePane
 
       <div className="groove" />
       <div className="side-panel-footer">
+        <button type="button" className="menu-item" aria-pressed={assistantOpen} data-assistant-toggle onClick={onAssistant}>
+          <span className="flex min-w-0 items-center gap-2.5">
+            <IconSparkles size={17} stroke={1.75} className="agent-icon shrink-0" />
+            <span className="truncate">{t.assistant.title}</span>
+          </span>
+        </button>
         {FOOTER_PAGES.map((page) => (
           <a
             key={page.id}
@@ -74,12 +85,15 @@ interface SideRailProps {
   // True while the full menu is open over the page (narrow screens)
   menuOpen: boolean
   onToggle: () => void
+  assistantOpen: boolean
+  onAssistant: () => void
 }
 
 // What is left of the menu once it is hidden: a narrow strip with the same three parts, the logo, the icon of
-// each page, and the settings. No button brings the menu back: a click anywhere on the strip does, as its resize
-// pointer says. The logo is that same click for the keyboard: a button named "show the menu".
-export function SideRail({ current, menuOpen, onToggle }: SideRailProps) {
+// each page, and at the bottom the assistant and the settings. No button brings the menu back: a click anywhere on
+// the strip does, as its resize pointer says. The logo is that same click for the keyboard: a button named "show
+// the menu".
+export function SideRail({ current, menuOpen, onToggle, assistantOpen, onAssistant }: SideRailProps) {
   const { t } = useI18n()
 
   // A click on a page does what it says: only the strip itself brings the menu back
@@ -118,6 +132,17 @@ export function SideRail({ current, menuOpen, onToggle }: SideRailProps) {
 
       <div className="groove" />
       <div className="side-rail-footer">
+        <button
+          type="button"
+          className="rail-item"
+          aria-pressed={assistantOpen}
+          aria-label={assistantOpen ? t.assistant.close : t.assistant.open}
+          title={assistantOpen ? t.assistant.close : t.assistant.open}
+          data-assistant-toggle
+          onClick={onAssistant}
+        >
+          <IconSparkles size={18} stroke={1.75} className="agent-icon" />
+        </button>
         {FOOTER_PAGES.map((page) => (
           <a
             key={page.id}

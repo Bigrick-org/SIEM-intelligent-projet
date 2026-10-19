@@ -216,7 +216,20 @@ export interface Messages {
     open: string
     close: string
     model: (name: string) => string
-    hint: string
+    // What the analyst is looking at, as the hint and the panel name it
+    about: {
+      dashboard: string
+      incidents: string
+      incident: (id: number) => string
+      alerts: string
+      alert: (id: number) => string
+      detection: string
+      reports: string
+      report: (id: number) => string
+      journal: string
+      settings: string
+    }
+    hint: (about: string) => string
     keys: string
     placeholder: string
     send: string
@@ -850,7 +863,19 @@ const fr: Messages = {
     open: "Ouvrir l'assistant",
     close: "Fermer l'assistant",
     model: (name) => `Modèle : ${name}`,
-    hint: 'Pose une question sur cette alerte.',
+    about: {
+      dashboard: 'le tableau de bord',
+      incidents: 'la liste des incidents',
+      incident: (id) => `l'incident nº ${id}`,
+      alerts: 'la liste des alertes',
+      alert: (id) => `l'alerte nº ${id}`,
+      detection: 'la page Détection',
+      reports: 'la liste des rapports',
+      report: (id) => `le rapport nº ${id}`,
+      journal: 'le journal',
+      settings: 'les réglages',
+    },
+    hint: (about) => `Pose une question sur ${about}.`,
     keys: 'Entrée pour envoyer, Maj+Entrée pour aller à la ligne.',
     placeholder: 'Ta question…',
     send: 'Envoyer',
@@ -1633,7 +1658,19 @@ const en: Messages = {
     open: 'Open the assistant',
     close: 'Close the assistant',
     model: (name) => `Model: ${name}`,
-    hint: 'Ask a question about this alert.',
+    about: {
+      dashboard: 'the dashboard',
+      incidents: 'the list of the incidents',
+      incident: (id) => `incident ${id}`,
+      alerts: 'the list of the alerts',
+      alert: (id) => `alert ${id}`,
+      detection: 'the Detection page',
+      reports: 'the list of the reports',
+      report: (id) => `report ${id}`,
+      journal: 'the journal',
+      settings: 'the settings',
+    },
+    hint: (about) => `Ask a question about ${about}.`,
     keys: 'Enter to send, Shift+Enter for a new line.',
     placeholder: 'Your question…',
     send: 'Send',

@@ -4,6 +4,7 @@ import { countOf, type AlertFilters, type Stats } from '../api.ts'
 import { AlertsPanel } from '../components/AlertsPanel.tsx'
 import { StatTile } from '../components/StatTile.tsx'
 import { useI18n } from '../i18n.ts'
+import { publishAlertFilters } from '../assistant.ts'
 import { alertsHref, linkedAlertFilters, navigate, rememberList, useHash } from './index.ts'
 
 // The four tiles above the table, in the order they are shown. Each one is a view of the alerts:
@@ -78,6 +79,12 @@ export function AlertsPage({ stats, refreshMs }: AlertsPageProps) {
   useEffect(() => {
     if (linkedAlertFilters(hash)) rememberList('alerts', hash)
   }, [hash])
+
+  // The assistant is told the filters in force (assistant.ts)
+  useEffect(() => {
+    publishAlertFilters(filters)
+    return () => publishAlertFilters(null)
+  }, [filters])
 
   const tile = selectedTile(filters)
 

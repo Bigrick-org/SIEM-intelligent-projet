@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { fetchStats } from './api.ts'
+import { scopeKey, useAssistantScope } from './assistant.ts'
+import { Assistant } from './components/Assistant.tsx'
 import { SidePanel, SideRail } from './components/SidePanel.tsx'
 import { useCurrentPage, useOpenAlert, useOpenIncident, useOpenReport, type PageId } from './pages/index.ts'
 import { AlertDetailPage } from './pages/AlertDetailPage.tsx'
@@ -21,7 +23,11 @@ const REFRESH_MS = 5000
 // Same width as the breakpoint used in index.css for the side panel
 const WIDE_SCREEN = '(min-width: 768px)'
 
-// The frame of the application: the menu, and beside it the page picked in the menu
+// The assistant stays open or closed, as it was left, from one page to the next
+let assistantLeftOpen = false
+
+// The frame of the application: the menu, beside it the page picked in the menu, and beside the page the assistant
+// when it is open
 export default function App() {
   // Keeps the theme chosen on the Settings page applied to the page
   useTheme()
@@ -60,8 +66,16 @@ export default function App() {
   // The counts shown in the menu and at the top of the alerts page
   const stats = useQuery({ queryKey: ['stats'], queryFn: fetchStats, refetchInterval: REFRESH_MS })
 
+  // The assistant, about what the page shows (assistant.ts); the key at the bottom of the menu opens and closes it
+  const [assistantOpen, setAssistantOpen] = useState(assistantLeftOpen)
+  const scope = useAssistantScope()
+  function showAssistant(next: boolean) {
+    assistantLeftOpen = next
+    setAssistantOpen(next)
+  }
+
   return (
-    // Two columns: the menu over the whole height of the window, and the page.
+    // Three columns: the menu over the whole height of the window, the page, and the assistant when it is open.
     // Hidden, the menu leaves a narrow strip. On a narrow screen the strip stays under the menu that opens over the page.
     <div className="flex min-h-screen items-start">
       {/* The paint of the accent icons: blue glass, light at the top and deeper at the bottom.
@@ -77,7 +91,13 @@ export default function App() {
       </svg>
 
       {(!panelOpen || !wide) && (
-        <SideRail current={current} menuOpen={panelOpen} onToggle={() => setPanelOpen(!panelOpen)} />
+        <SideRail
+          current={current}
+          menuOpen={panelOpen}
+          onToggle={() => setPanelOpen(!panelOpen)}
+          assistantOpen={assistantOpen}
+          onAssistant={() => showAssistant(!assistantOpen)}
+        />
       )}
       {panelOpen && (
         <>
@@ -87,6 +107,11 @@ export default function App() {
             onNavigate={() => setDrawerOpen(false)}
             onClose={() => setPanelOpen(false)}
             alertCount={stats.data?.total}
+            assistantOpen={assistantOpen}
+            onAssistant={() => {
+              showAssistant(!assistantOpen)
+              setDrawerOpen(false)
+            }}
           />
         </>
       )}
@@ -115,6 +140,8 @@ export default function App() {
         {current.id === 'journal' && <JournalPage />}
         {current.id === 'settings' && <SettingsPage />}
       </main>
+
+      <Assistant key={scopeKey(scope)} scope={scope} open={assistantOpen} onClose={() => showAssistant(false)} />
     </div>
   )
 }
