@@ -1,0 +1,647 @@
+{
+ "2001219": {
+  "signature": "ET SCAN Potential SSH Scan",
+  "en": "Possible SSH scan",
+  "fr": "Balayage SSH possible"
+ },
+ "2001581": {
+  "signature": "ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection",
+  "en": "Unusual port 135 (RPC) traffic",
+  "fr": "Trafic inhabituel vers le port 135 (RPC)"
+ },
+ "2001972": {
+  "signature": "ET SCAN Behavioral Unusually fast Terminal Server Traffic Potential Scan or Infection (Inbound)",
+  "en": "Unusually fast inbound Remote Desktop traffic",
+  "fr": "Trafic Bureau à distance entrant anormalement rapide"
+ },
+ "2002383": {
+  "signature": "ET SCAN Potential FTP Brute-Force attempt response",
+  "en": "Possible FTP brute force",
+  "fr": "Force brute FTP possible"
+ },
+ "2002910": {
+  "signature": "ET SCAN Potential VNC Scan 5800-5820",
+  "en": "Possible VNC scan",
+  "fr": "Balayage VNC possible"
+ },
+ "2002992": {
+  "signature": "ET SCAN Rapid POP3 Connections - Possible Brute Force Attack",
+  "en": "Rapid POP3 connections (brute force?)",
+  "fr": "Connexions POP3 rapides (force brute ?)"
+ },
+ "2002993": {
+  "signature": "ET SCAN Rapid POP3S Connections - Possible Brute Force Attack",
+  "en": "Rapid POP3S connections (brute force?)",
+  "fr": "Connexions POP3S rapides (force brute ?)"
+ },
+ "2002994": {
+  "signature": "ET SCAN Rapid IMAP Connections - Possible Brute Force Attack",
+  "en": "Rapid IMAP connections (brute force?)",
+  "fr": "Connexions IMAP rapides (force brute ?)"
+ },
+ "2002995": {
+  "signature": "ET SCAN Rapid IMAPS Connections - Possible Brute Force Attack",
+  "en": "Rapid IMAPS connections (brute force?)",
+  "fr": "Connexions IMAPS rapides (force brute ?)"
+ },
+ "2009714": {
+  "signature": "ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt",
+  "en": "Possible XSS: script tag in URL",
+  "fr": "XSS possible : balise script dans l'URL"
+ },
+ "2010935": {
+  "signature": "ET SCAN Suspicious inbound to MSSQL port 1433",
+  "en": "Inbound probe of MSSQL (1433)",
+  "fr": "Sondage entrant de MSSQL (1433)"
+ },
+ "2010936": {
+  "signature": "ET SCAN Suspicious inbound to Oracle SQL port 1521",
+  "en": "Inbound probe of Oracle (1521)",
+  "fr": "Sondage entrant d'Oracle (1521)"
+ },
+ "2010937": {
+  "signature": "ET SCAN Suspicious inbound to mySQL port 3306",
+  "en": "Inbound probe of MySQL (3306)",
+  "fr": "Sondage entrant de MySQL (3306)"
+ },
+ "2010939": {
+  "signature": "ET SCAN Suspicious inbound to PostgreSQL port 5432",
+  "en": "Inbound probe of PostgreSQL (5432)",
+  "fr": "Sondage entrant de PostgreSQL (5432)"
+ },
+ "2010963": {
+  "signature": "ET WEB_SERVER SELECT USER SQL Injection Attempt in URI",
+  "en": "SQL injection in URL (SELECT USER)",
+  "fr": "Injection SQL dans l'URL (SELECT USER)"
+ },
+ "2011540": {
+  "signature": "ET INFO OpenSSL Demo CA - Internet Widgits Pty (O)",
+  "en": "Certificate from the OpenSSL demo authority",
+  "fr": "Certificat de l'autorité de démo d'OpenSSL"
+ },
+ "2012522": {
+  "signature": "ET INFO DNS Query For XXX Adult Site Top Level Domain",
+  "en": "DNS query for an adult .xxx site",
+  "fr": "Requête DNS vers un site adulte .xxx"
+ },
+ "2012647": {
+  "signature": "ET INFO Dropbox.com Offsite File Backup in Use",
+  "en": "Dropbox backup in use",
+  "fr": "Sauvegarde Dropbox en cours"
+ },
+ "2013031": {
+  "signature": "ET INFO Python-urllib/ Suspicious User Agent",
+  "en": "Python script user agent",
+  "fr": "Agent utilisateur de script Python"
+ },
+ "2013504": {
+  "signature": "ET INFO GNU/Linux APT User-Agent Outbound likely related to package management",
+  "en": "Linux package update (APT)",
+  "fr": "Mise à jour de paquets Linux (APT)"
+ },
+ "2013659": {
+  "signature": "ET INFO Self Signed SSL Certificate (SomeOrganizationalUnit)",
+  "en": "Self-signed TLS certificate",
+  "fr": "Certificat TLS auto-signé"
+ },
+ "2014103": {
+  "signature": "ET WEB_SERVER Unusually Fast HTTP Requests With Referer Url Matching DoS Tool",
+  "en": "Fast HTTP requests from a DoS tool",
+  "fr": "Requêtes HTTP rapides d'un outil de DoS"
+ },
+ "2014169": {
+  "signature": "ET DNS Query for .su TLD (Soviet Union) Often Malware Related",
+  "en": "DNS query for a .su domain",
+  "fr": "Requête DNS vers un domaine .su"
+ },
+ "2014519": {
+  "signature": "ET INFO EXE - Served Inline HTTP",
+  "en": "Executable served over HTTP",
+  "fr": "Exécutable servi en HTTP"
+ },
+ "2014819": {
+  "signature": "ET INFO Packed Executable Download",
+  "en": "Packed executable download",
+  "fr": "Téléchargement d'un exécutable compressé"
+ },
+ "2016149": {
+  "signature": "ET INFO Session Traversal Utilities for NAT (STUN Binding Request)",
+  "en": "STUN request (NAT traversal)",
+  "fr": "Requête STUN (traversée de NAT)"
+ },
+ "2016150": {
+  "signature": "ET INFO Session Traversal Utilities for NAT (STUN Binding Response)",
+  "en": "STUN response (NAT traversal)",
+  "fr": "Réponse STUN (traversée de NAT)"
+ },
+ "2016360": {
+  "signature": "ET INFO JAVA - ClassID",
+  "en": "Java applet in a web page",
+  "fr": "Applet Java dans une page web"
+ },
+ "2016672": {
+  "signature": "ET WEB_SERVER SQL Errors in HTTP 200 Response (error in your SQL syntax)",
+  "en": "SQL error in a web response",
+  "fr": "Erreur SQL dans une réponse web"
+ },
+ "2016778": {
+  "signature": "ET DNS Query to a *.pw domain - Likely Hostile",
+  "en": "DNS query for a .pw domain",
+  "fr": "Requête DNS vers un domaine .pw"
+ },
+ "2017808": {
+  "signature": "ET WEB_SERVER Possible MySQL SQLi Attempt Information Schema Access",
+  "en": "SQL injection: schema access (MySQL)",
+  "fr": "Injection SQL : accès au schéma (MySQL)"
+ },
+ "2018377": {
+  "signature": "ET EXPLOIT Possible OpenSSL HeartBleed Large HeartBeat Response (Client Init Vuln Server)",
+  "en": "Possible Heartbleed exploit",
+  "fr": "Exploitation de Heartbleed possible"
+ },
+ "2018959": {
+  "signature": "ET INFO PE EXE or DLL Windows file download HTTP",
+  "en": "Windows executable downloaded",
+  "fr": "Exécutable Windows téléchargé"
+ },
+ "2019348": {
+  "signature": "ET DOS Terse HTTP GET Likely AnonMafiaIC DDoS tool",
+  "en": "HTTP flood from a DDoS tool",
+  "fr": "Inondation HTTP par un outil de DDoS"
+ },
+ "2019401": {
+  "signature": "ET INFO Vulnerable Java Version 1.8.x Detected",
+  "en": "Vulnerable Java version",
+  "fr": "Version de Java vulnérable"
+ },
+ "2019512": {
+  "signature": "ET INFO Possible IP Check api.ipify.org",
+  "en": "Public IP lookup (ipify)",
+  "fr": "Recherche de l'IP publique (ipify)"
+ },
+ "2023205": {
+  "signature": "ET MALWARE Windows dir Microsoft Windows DOS prompt command exit OUTBOUND",
+  "en": "Windows command prompt output sent out",
+  "fr": "Sortie d'invite de commandes envoyée vers l'extérieur"
+ },
+ "2023207": {
+  "signature": "ET MALWARE Windows Microsoft Windows DOS prompt command Error not recognized",
+  "en": "Remote command prompt error (shell)",
+  "fr": "Erreur d'invite de commandes à distance (shell)"
+ },
+ "2023638": {
+  "signature": "ET PHISHING Possible Phishing Redirect Dec 13 2016",
+  "en": "Possible phishing redirect",
+  "fr": "Redirection d'hameçonnage possible"
+ },
+ "2023882": {
+  "signature": "ET INFO HTTP Request to a *.top domain",
+  "en": "HTTP request to a .top domain",
+  "fr": "Requête HTTP vers un domaine .top"
+ },
+ "2023883": {
+  "signature": "ET DNS Query to a *.top domain - Likely Hostile",
+  "en": "DNS query for a .top domain",
+  "fr": "Requête DNS vers un domaine .top"
+ },
+ "2024364": {
+  "signature": "ET SCAN Possible Nmap User-Agent Observed",
+  "en": "Nmap scanner user agent",
+  "fr": "Agent utilisateur du scanner Nmap"
+ },
+ "2025275": {
+  "signature": "ET INFO Windows OS Submitting USB Metadata to Microsoft",
+  "en": "Windows sending USB metadata",
+  "fr": "Windows envoie des métadonnées USB"
+ },
+ "2027390": {
+  "signature": "ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent",
+  "en": "Windows device metadata lookup",
+  "fr": "Recherche de métadonnées de périphérique Windows"
+ },
+ "2027757": {
+  "signature": "ET DNS Query for .to TLD",
+  "en": "DNS query for a .to domain",
+  "fr": "Requête DNS vers un domaine .to"
+ },
+ "2027758": {
+  "signature": "ET DNS Query for .cc TLD",
+  "en": "DNS query for a .cc domain",
+  "fr": "Requête DNS vers un domaine .cc"
+ },
+ "2027863": {
+  "signature": "ET INFO Observed DNS Query to .biz TLD",
+  "en": "DNS query for a .biz domain",
+  "fr": "Requête DNS vers un domaine .biz"
+ },
+ "2028780": {
+  "signature": "ET JA3 Hash - [Abuse.ch] Possible Adware",
+  "en": "TLS fingerprint linked to adware",
+  "fr": "Empreinte TLS liée à un logiciel publicitaire"
+ },
+ "2028782": {
+  "signature": "ET JA3 Hash - [Abuse.ch] Possible Adware",
+  "en": "TLS fingerprint linked to adware",
+  "fr": "Empreinte TLS liée à un logiciel publicitaire"
+ },
+ "2028795": {
+  "signature": "ET JA3 Hash - [Abuse.ch] Possible Adware",
+  "en": "TLS fingerprint linked to adware",
+  "fr": "Empreinte TLS liée à un logiciel publicitaire"
+ },
+ "2029340": {
+  "signature": "ET INFO TLS Handshake Failure",
+  "en": "TLS handshake failure",
+  "fr": "Échec de la négociation TLS"
+ },
+ "2030113": {
+  "signature": "ET INFO Observed iesnare/iovation Tracking Activity",
+  "en": "Tracking service (iovation)",
+  "fr": "Service de pistage (iovation)"
+ },
+ "2032986": {
+  "signature": "ET INFO HTTP Request to a *.asia domain",
+  "en": "HTTP request to a .asia domain",
+  "fr": "Requête HTTP vers un domaine .asia"
+ },
+ "2032987": {
+  "signature": "ET INFO HTTP Request to a *.tw domain",
+  "en": "HTTP request to a .tw domain",
+  "fr": "Requête HTTP vers un domaine .tw"
+ },
+ "2033077": {
+  "signature": "ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard Low Port)",
+  "en": "STUN request on a low non-standard port",
+  "fr": "Requête STUN sur un port bas non standard"
+ },
+ "2033078": {
+  "signature": "ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)",
+  "en": "STUN request on a high non-standard port",
+  "fr": "Requête STUN sur un port haut non standard"
+ },
+ "2034945": {
+  "signature": "ET MALWARE Win32/Suspected Reverse Shell Connection",
+  "en": "Suspected reverse shell",
+  "fr": "Shell inversé suspecté"
+ },
+ "2035464": {
+  "signature": "ET INFO Observed Discord Domain (discordapp .com in TLS SNI)",
+  "en": "Connection to Discord",
+  "fr": "Connexion à Discord"
+ },
+ "2035466": {
+  "signature": "ET INFO Observed Discord Domain in DNS Lookup (discordapp .com)",
+  "en": "DNS lookup of Discord",
+  "fr": "Résolution DNS de Discord"
+ },
+ "2035593": {
+  "signature": "ET INFO DropBox User Content Domain (dl .dropboxusercontent .com in TLS SNI)",
+  "en": "Download from Dropbox user content",
+  "fr": "Téléchargement depuis un contenu Dropbox"
+ },
+ "2036300": {
+  "signature": "ET HUNTING [TW] Likely Javascript-Obfuscator Usage Observed M1",
+  "en": "Obfuscated JavaScript",
+  "fr": "JavaScript obscurci"
+ },
+ "2036860": {
+  "signature": "ET INFO External IP Lookup Domain (freegeiop .net in DNS lookup)",
+  "en": "Public IP lookup (freegeoip)",
+  "fr": "Recherche de l'IP publique (freegeoip)"
+ },
+ "2047702": {
+  "signature": "ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup",
+  "en": "Public IP lookup (ipify)",
+  "fr": "Recherche de l'IP publique (ipify)"
+ },
+ "2047703": {
+  "signature": "ET INFO External IP Address Lookup Domain (ipify .org) in TLS SNI",
+  "en": "Public IP lookup (ipify)",
+  "fr": "Recherche de l'IP publique (ipify)"
+ },
+ "2050736": {
+  "signature": "ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com)",
+  "en": "Tencent cloud storage",
+  "fr": "Stockage cloud de Tencent"
+ },
+ "2053892": {
+  "signature": "ET INFO Suspicious Domain (polyfill .io) in DNS Lookup",
+  "en": "Lookup of compromised polyfill.io",
+  "fr": "Résolution de polyfill.io (compromis)"
+ },
+ "2053893": {
+  "signature": "ET INFO Suspicious Domain (polyfill .io) in TLS SNI",
+  "en": "Connection to compromised polyfill.io",
+  "fr": "Connexion à polyfill.io (compromis)"
+ },
+ "2053894": {
+  "signature": "ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net)",
+  "en": "Code-sharing site (jsfiddle)",
+  "fr": "Site de partage de code (jsfiddle)"
+ },
+ "2062715": {
+  "signature": "ET INFO Observed UA-CPU Header",
+  "en": "Old Internet Explorer header (UA-CPU)",
+  "fr": "En-tête d'Internet Explorer (UA-CPU)"
+ },
+ "2063117": {
+  "signature": "ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net)",
+  "en": "Site hosted on Azure",
+  "fr": "Site hébergé sur Azure"
+ },
+ "2063137": {
+  "signature": "ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com)",
+  "en": "Anonymous file sharing (filemail)",
+  "fr": "Partage de fichiers anonyme (filemail)"
+ },
+ "2065070": {
+  "signature": "ET INFO Observed RMM Domain in DNS Lookup (pubnub .com)",
+  "en": "Remote management service (PubNub)",
+  "fr": "Service d'administration à distance (PubNub)"
+ },
+ "2065081": {
+  "signature": "ET INFO Observed RMM Domain in TLS SNI (pubnub .com)",
+  "en": "Remote management service (PubNub)",
+  "fr": "Service d'administration à distance (PubNub)"
+ },
+ "2067085": {
+  "signature": "ET INFO NTLM Session Setup Request - Negotiate",
+  "en": "NTLM sign-in: negotiation",
+  "fr": "Connexion NTLM : négociation"
+ },
+ "2067086": {
+  "signature": "ET INFO NTLMv1 Session Setup Response - Challenge",
+  "en": "NTLMv1 sign-in: challenge",
+  "fr": "Connexion NTLMv1 : défi"
+ },
+ "2067087": {
+  "signature": "ET INFO NTLM Session Setup Request - Auth",
+  "en": "NTLM sign-in: authentication",
+  "fr": "Connexion NTLM : authentification"
+ },
+ "2070079": {
+  "signature": "ET HUNTING Javascript Mobile Device Check",
+  "en": "Script checking for a mobile device",
+  "fr": "Script de détection d'appareil mobile"
+ },
+ "2071569": {
+  "signature": "ET INFO Observed Telegram Domain in DNS Lookup (t .me)",
+  "en": "DNS lookup of Telegram",
+  "fr": "Résolution DNS de Telegram"
+ },
+ "2071571": {
+  "signature": "ET INFO Observed Telegram Domain in DNS Lookup (telegram .me)",
+  "en": "DNS lookup of Telegram",
+  "fr": "Résolution DNS de Telegram"
+ },
+ "2100366": {
+  "signature": "GPL ICMP PING *NIX",
+  "en": "Ping from a Unix system",
+  "fr": "Ping depuis un système Unix"
+ },
+ "2100371": {
+  "signature": "GPL ICMP PING Cisco Type.x",
+  "en": "Ping from a Cisco device",
+  "fr": "Ping depuis un équipement Cisco"
+ },
+ "2102123": {
+  "signature": "GPL EXPLOIT Microsoft cmd.exe banner",
+  "en": "Windows command shell banner (cmd.exe)",
+  "fr": "Bannière de l'invite Windows (cmd.exe)"
+ },
+ "2200025": {
+  "signature": "SURICATA ICMPv4 unknown code",
+  "en": "ICMP packet with an unknown code",
+  "fr": "Paquet ICMP au code inconnu"
+ },
+ "2200070": {
+  "signature": "SURICATA FRAG IPv4 Fragmentation overlap",
+  "en": "Overlapping IP fragments",
+  "fr": "Fragments IP qui se chevauchent"
+ },
+ "2200121": {
+  "signature": "SURICATA Ethertype unknown",
+  "en": "Non-IP frame of unknown type",
+  "fr": "Trame non IP de type inconnu"
+ },
+ "2210002": {
+  "signature": "SURICATA STREAM 3way handshake right seq wrong ack evasion",
+  "en": "TCP handshake with a wrong ack (evasion?)",
+  "fr": "Établissement TCP à ack erroné (évasion ?)"
+ },
+ "2210007": {
+  "signature": "SURICATA STREAM 3way handshake SYNACK with wrong ack",
+  "en": "TCP SYN-ACK with a wrong ack",
+  "fr": "SYN-ACK TCP à ack erroné"
+ },
+ "2210008": {
+  "signature": "SURICATA STREAM 3way handshake SYN resend different seq on SYN recv",
+  "en": "TCP SYN resent with another sequence",
+  "fr": "SYN TCP renvoyé avec une autre séquence"
+ },
+ "2210010": {
+  "signature": "SURICATA STREAM 3way handshake wrong seq wrong ack",
+  "en": "TCP handshake with wrong seq and ack",
+  "fr": "Établissement TCP à seq et ack erronés"
+ },
+ "2210016": {
+  "signature": "SURICATA STREAM CLOSEWAIT FIN out of window",
+  "en": "TCP FIN out of window (closing)",
+  "fr": "FIN TCP hors fenêtre (fermeture)"
+ },
+ "2210020": {
+  "signature": "SURICATA STREAM ESTABLISHED packet out of window",
+  "en": "TCP packet out of window",
+  "fr": "Paquet TCP hors fenêtre"
+ },
+ "2210022": {
+  "signature": "SURICATA STREAM ESTABLISHED SYNACK resend",
+  "en": "TCP SYN-ACK resent",
+  "fr": "SYN-ACK TCP renvoyé"
+ },
+ "2210024": {
+  "signature": "SURICATA STREAM ESTABLISHED SYNACK resend with different seq",
+  "en": "TCP SYN-ACK resent with another sequence",
+  "fr": "SYN-ACK TCP renvoyé avec une autre séquence"
+ },
+ "2210029": {
+  "signature": "SURICATA STREAM ESTABLISHED invalid ack",
+  "en": "TCP packet with an invalid ack",
+  "fr": "Paquet TCP à ack invalide"
+ },
+ "2210030": {
+  "signature": "SURICATA STREAM FIN invalid ack",
+  "en": "TCP FIN with an invalid ack",
+  "fr": "FIN TCP à ack invalide"
+ },
+ "2210035": {
+  "signature": "SURICATA STREAM FIN2 FIN with wrong seq",
+  "en": "TCP FIN with a wrong sequence",
+  "fr": "FIN TCP à séquence erronée"
+ },
+ "2210036": {
+  "signature": "SURICATA STREAM FIN2 invalid ack",
+  "en": "TCP closing packet with an invalid ack",
+  "fr": "Paquet de fermeture TCP à ack invalide"
+ },
+ "2210038": {
+  "signature": "SURICATA STREAM FIN out of window",
+  "en": "TCP FIN out of window",
+  "fr": "FIN TCP hors fenêtre"
+ },
+ "2210042": {
+  "signature": "SURICATA STREAM TIMEWAIT ACK with wrong seq",
+  "en": "TCP ACK with a wrong sequence after close",
+  "fr": "ACK TCP à séquence erronée après fermeture"
+ },
+ "2210044": {
+  "signature": "SURICATA STREAM Packet with invalid timestamp",
+  "en": "TCP packet with an invalid timestamp",
+  "fr": "Paquet TCP à horodatage invalide"
+ },
+ "2210045": {
+  "signature": "SURICATA STREAM Packet with invalid ack",
+  "en": "TCP packet with an invalid ack",
+  "fr": "Paquet TCP à ack invalide"
+ },
+ "2210046": {
+  "signature": "SURICATA STREAM SHUTDOWN RST invalid ack",
+  "en": "TCP reset with an invalid ack",
+  "fr": "RST TCP à ack invalide"
+ },
+ "2210050": {
+  "signature": "SURICATA STREAM reassembly overlap with different data",
+  "en": "TCP segments overlap with different data",
+  "fr": "Segments TCP superposés aux données différentes"
+ },
+ "2210054": {
+  "signature": "SURICATA STREAM excessive retransmissions",
+  "en": "Excessive TCP retransmissions",
+  "fr": "Retransmissions TCP excessives"
+ },
+ "2210056": {
+  "signature": "SURICATA STREAM bad window update",
+  "en": "Invalid TCP window update",
+  "fr": "Mise à jour de fenêtre TCP invalide"
+ },
+ "2210058": {
+  "signature": "SURICATA STREAM suspected RST injection",
+  "en": "Suspected TCP reset injection",
+  "fr": "Injection de RST TCP suspectée"
+ },
+ "2221004": {
+  "signature": "SURICATA HTTP invalid response chunk len",
+  "en": "HTTP response with an invalid chunk",
+  "fr": "Réponse HTTP à bloc invalide"
+ },
+ "2221010": {
+  "signature": "SURICATA HTTP unable to match response to request",
+  "en": "HTTP response without a request",
+  "fr": "Réponse HTTP sans requête"
+ },
+ "2221019": {
+  "signature": "SURICATA HTTP response buffer too long",
+  "en": "HTTP response line too long",
+  "fr": "Ligne de réponse HTTP trop longue"
+ },
+ "2221020": {
+  "signature": "SURICATA HTTP response field missing colon",
+  "en": "Malformed HTTP response header",
+  "fr": "En-tête de réponse HTTP malformé"
+ },
+ "2221028": {
+  "signature": "SURICATA HTTP Host header invalid",
+  "en": "Invalid HTTP Host header",
+  "fr": "En-tête HTTP Host invalide"
+ },
+ "2221033": {
+  "signature": "SURICATA HTTP Request abnormal Content-Encoding header",
+  "en": "Abnormal HTTP Content-Encoding",
+  "fr": "Content-Encoding HTTP anormal"
+ },
+ "2221034": {
+  "signature": "SURICATA HTTP Request unrecognized authorization method",
+  "en": "Unknown HTTP authorization method",
+  "fr": "Méthode d'autorisation HTTP inconnue"
+ },
+ "2221035": {
+  "signature": "SURICATA HTTP Request excessive header repetition",
+  "en": "HTTP request with repeated headers",
+  "fr": "Requête HTTP aux en-têtes répétés"
+ },
+ "2221036": {
+  "signature": "SURICATA HTTP Response excessive header repetition",
+  "en": "HTTP response with repeated headers",
+  "fr": "Réponse HTTP aux en-têtes répétés"
+ },
+ "2221050": {
+  "signature": "SURICATA HTTP too many warnings",
+  "en": "Badly malformed HTTP traffic",
+  "fr": "Trafic HTTP très malformé"
+ },
+ "2221051": {
+  "signature": "SURICATA HTTP invalid Range header value",
+  "en": "Invalid HTTP Range header",
+  "fr": "En-tête HTTP Range invalide"
+ },
+ "2221052": {
+  "signature": "SURICATA HTTP file name too long",
+  "en": "HTTP file name too long",
+  "fr": "Nom de fichier HTTP trop long"
+ },
+ "2225005": {
+  "signature": "SURICATA SMB malformed request dialects",
+  "en": "Malformed SMB negotiation",
+  "fr": "Négociation SMB malformée"
+ },
+ "2225006": {
+  "signature": "SURICATA SMB file overlap",
+  "en": "Overlapping SMB file data",
+  "fr": "Données de fichier SMB superposées"
+ },
+ "2226001": {
+  "signature": "SURICATA Kerberos 5 weak encryption parameters",
+  "en": "Kerberos with weak encryption",
+  "fr": "Kerberos avec chiffrement faible"
+ },
+ "2230004": {
+  "signature": "SURICATA TLS invalid certificate",
+  "en": "Invalid TLS certificate",
+  "fr": "Certificat TLS invalide"
+ },
+ "2230007": {
+  "signature": "SURICATA TLS certificate invalid length",
+  "en": "TLS certificate of invalid length",
+  "fr": "Certificat TLS de longueur invalide"
+ },
+ "2230014": {
+  "signature": "SURICATA TLS invalid encrypted heartbeat encountered, possible exploit attempt (heartbleed)",
+  "en": "Abnormal TLS heartbeat (Heartbleed?)",
+  "fr": "Heartbeat TLS anormal (Heartbleed ?)"
+ },
+ "2231001": {
+  "signature": "SURICATA QUIC error on data",
+  "en": "Malformed QUIC data",
+  "fr": "Données QUIC malformées"
+ },
+ "2260000": {
+  "signature": "SURICATA Applayer Mismatch protocol both directions",
+  "en": "Protocol differs in each direction",
+  "fr": "Protocole différent dans chaque sens"
+ },
+ "2260001": {
+  "signature": "SURICATA Applayer Wrong direction first Data",
+  "en": "Application data in the wrong direction",
+  "fr": "Données applicatives dans le mauvais sens"
+ },
+ "2260002": {
+  "signature": "SURICATA Applayer Detect protocol only one direction",
+  "en": "Protocol seen in one direction only",
+  "fr": "Protocole vu dans un seul sens"
+ },
+ "2400064": {
+  "signature": "ET DROP Spamhaus DROP Listed Traffic Inbound group 65",
+  "en": "Traffic from a Spamhaus-blocklisted network",
+  "fr": "Trafic d'un réseau sur la liste noire Spamhaus"
+ }
+}
