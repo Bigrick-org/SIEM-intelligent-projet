@@ -16,6 +16,22 @@
 }
 
 /*
+ * One comma for every number: the long one of JetBrains Mono, the font of the figures in the tables. Narrowed to the
+ * width of a proportional figure (scripts/long_comma.py builds the file), it is put first in the fonts of the large
+ * numbers (--font-plex) and of the text (--font-body); the figures in JetBrains Mono keep their own, of the same shape.
+ * The commas of IBM Plex Sans condensed read as dots at the size of the tiles, and those of Inter are short.
+ */
+
+@font-face {
+  font-family: 'Long Comma';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/long-comma.woff2') format('woff2');
+  unicode-range: U+002C;
+}
+
+/*
  * Design tokens. Dark is the default theme.
  * The settings menu of the side panel switches the data-theme attribute of <html> (see theme.ts).
  */
@@ -27,11 +43,11 @@
   --radius-lg: 6px;
   --transition-fast: 120ms ease;
   --transition-base: 200ms ease;
-  --font-body: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Long Comma', 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-jetbrains: 'JetBrains Mono Variable', 'SF Mono', 'Fira Code', monospace;
   /* For what is read at a glance: the tiles, the titles, the names of the columns.
      It is set condensed: a rule that uses this font also sets font-stretch to --plex-width. */
-  --font-plex: 'IBM Plex Sans', var(--font-body);
+  --font-plex: 'Long Comma', 'IBM Plex Sans', var(--font-body);
   --plex-width: 75%;
   /* The sheen of a large face, as on the menu: lit near the top, plain in the middle, shaded near the bottom
      (see Depth). Each theme sets its two tones. */
@@ -46,6 +62,17 @@
   --selected-face-pressed: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.04)), linear-gradient(var(--glass-tint), var(--glass-tint));
   /* What is written on a selected part keeps the plain white or black of the text of the menu: it does not turn blue */
   --selected-text: var(--text-strong);
+  /* The colours of the charts, one per meaning (alertValues.ts, TONES), taken from those of the alerts so that a
+     colour means the same thing everywhere: grey for the noise the rules close, green for the false alarms the
+     model closes, the accent for what reaches the analysts, the purple of an alert being handled, red for a
+     confirmed attack, yellow for what the triage escalates without recognizing an attack, orange for outside */
+  --chart-rules: var(--status-closed);
+  --chart-model: var(--severity-low);
+  --chart-escalated: var(--accent-blue);
+  --chart-handled: var(--status-acknowledged);
+  --chart-confirmed: var(--severity-critical);
+  --chart-look: var(--severity-medium);
+  --chart-outside: var(--severity-high);
 }
 
 [data-theme="dark"] {
@@ -80,6 +107,8 @@
      lower one), its rim of lighter glass, the thin shadow of its lettering. Nothing glows around it. */
   --glass-tint: rgba(64, 138, 245, 0.46);
   --glass-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.07) 100%);
+  /* The same reflection on a column, which is tall rather than long: on its left half */
+  --glass-shine-side: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.07) 100%);
   --selected-edge: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
   --selected-border: rgba(98, 168, 248, 0.5);
   --selected-text-shadow: 0 -1px 0 rgba(0, 24, 84, 0.45);
@@ -100,6 +129,8 @@
   --well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.06);
   /* A slab standing above the page */
   --slab-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.4);
+  /* Under a panel: only its shadow on the page. Its edges are the frame of .panel::after, the same on every side. */
+  --panel-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
   /* The shadow of a raised bar on the rows under it */
   --cast-shadow: rgba(0, 0, 0, 0.7);
   /* Thin carved line between two rows: one pixel of shadow, one pixel of light under it */
@@ -127,20 +158,32 @@
   --accent-warning: #f59e0b;
   --accent-error: #ef4444;
 
-  /* Red, orange, yellow, green: every pair stays distinct, also for red-green color blindness */
-  --severity-critical: #db2943;
-  --severity-high: #f98924;
-  --severity-medium: #f4e06a;
-  --severity-low: #3fbf86;
+  /* Red, orange, yellow, green, vivid: every pair stays distinct, also for red-green color blindness
+     (OKLab distance of 15 or more in normal vision, 8 or more simulated for protanopia and deuteranopia) */
+  --severity-critical: #e11a4c;
+  --severity-high: #fb7f1f;
+  --severity-medium: #fcd523;
+  --severity-low: #1fb877;
+  /* The charts: a grey dark enough for the noise the rules close not to blend with the green of the model, and a
+     blue for what reaches the analysts more vivid than the accent of the interface */
+  --chart-rules: #7a828f;
+  --chart-escalated: #3d82f0;
 
   /* Confidence meter: deep blue at 50 %, pale blue at 100 %, both in the hue of the accent */
   --meter-low: #1a4590;
   --meter-high: #a3cfff;
   --meter-track: rgba(163, 207, 255, 0.1);
 
+  /* More colours for the charts that tell several things apart, as the tactics of ATT&CK; a light grey for what
+     comes in, before anything is sorted */
+  --chart-violet: #8b5cf6;
+  --chart-pink: #ec4899;
+  --chart-teal: #14b8a6;
+  --chart-received: #c9ced6;
+
   /* States: a new alert in the accent color, one being handled in purple, a closed one in gray */
   --status-new: #62A8F8;
-  --status-acknowledged: #D27DF7;
+  --status-acknowledged: #c065f5;
   --status-closed: rgba(218, 218, 218, 0.62);
 
   --text-primary: rgb(218, 218, 218);
@@ -194,6 +237,7 @@
   /* On a light surface the glass is a pale blue */
   --glass-tint: rgba(58, 128, 234, 0.3);
   --glass-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.14) 100%);
+  --glass-shine-side: linear-gradient(90deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.14) 100%);
   --selected-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(26, 79, 176, 0.16);
   --selected-border: rgba(31, 111, 224, 0.5);
   --selected-text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -208,6 +252,7 @@
   --well-bg: rgba(15, 23, 42, 0.09);
   --well-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.28), 0 1px 0 rgba(255, 255, 255, 1);
   --slab-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.07), 0 8px 18px rgba(15, 23, 42, 0.11);
+  --panel-shadow: 0 8px 18px rgba(15, 23, 42, 0.11);
   --cast-shadow: rgba(15, 23, 42, 0.16);
   --rule-dark: rgba(15, 23, 42, 0.13);
   --rule-light: rgba(255, 255, 255, 1);
@@ -230,15 +275,22 @@
   --accent-warning: #d97706;
   --accent-error: #dc2626;
 
-  --severity-critical: #b0062d;
-  --severity-high: #e65719;
-  --severity-medium: #cda53a;
-  --severity-low: #1c985a;
+  --severity-critical: #be123c;
+  --severity-high: #ea580c;
+  --severity-medium: #d4a20a;
+  --severity-low: #0f9a5c;
+  --chart-rules: #6b7280;
+  --chart-escalated: #2563eb;
 
   /* On a light surface the meter goes from pale blue at 50 % to royal blue at 100 % */
   --meter-low: #a3c8fa;
   --meter-high: #093a8e;
   --meter-track: rgba(9, 58, 142, 0.1);
+
+  --chart-violet: #7c3aed;
+  --chart-pink: #db2777;
+  --chart-teal: #0d9488;
+  --chart-received: #5b6575;
 
   /* Vivid enough to be seen as colors on a white row, dark enough to stay at 4.5:1 */
   --status-new: #0A6CFF;
@@ -458,6 +510,9 @@ button {
 .text-btn:focus-visible,
 .stat-tile:focus-visible,
 .rail-logo:focus-visible,
+.agent-launcher:focus-visible,
+.check-row:focus-visible,
+.settings-input:focus-visible,
 .segmented button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent-blue) 60%, transparent);
   outline-offset: 1px;
@@ -490,6 +545,7 @@ button {
 /* Panel */
 
 .panel {
+  position: relative;
   background: linear-gradient(180deg, var(--canvas-gradient-start) 0%, var(--canvas-gradient-end) 100%);
   border: 1px solid var(--border-default);
   border-top: 1px solid var(--border-strong);
@@ -568,17 +624,16 @@ button {
 }
 
 /* Stat tile: a panel that is also a button. It picks the view of the table; only one tile is selected at a time.
-   A small heading (the icon and the label on one line) and under it the number, large; both against the left edge.
-   Its surfaces (at rest, pointed at, selected, held down) are in the Depth section. */
+   Made like a key figure of the dashboard (.kpi-card): a small heading (the icon and the label on one line), the
+   number, and at the bottom a bar of its share of all the alerts, all from the left. Its surfaces (at rest, pointed
+   at, selected, held down) are in the Depth section. */
 
 .stat-tile {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 14px;
   width: 100%;
-  min-height: 156px;
-  padding: 0 24px;
+  min-height: 150px;
+  padding: 16px 20px 20px;
   text-align: left;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -586,37 +641,54 @@ button {
 .stat-caption {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
 }
 
-/* Pulled left by the empty margin every icon is drawn with, so that its strokes line up with the number */
+/* Pulled left by the empty margin every icon is drawn with, so that its strokes line up with the label and the
+   number */
 .stat-icon {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
   margin-left: -2px;
 }
 
 .stat-label {
+  min-width: 0;
   font-family: var(--font-plex);
   font-stretch: var(--plex-width);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.01em;
   color: var(--text-strong);
 }
 
-/* The line is as tall as the digits, so the space above and under the number is what the gap and the tile give */
+/* The line is as tall as the digits, so the space above and under the number is what the margins give */
 .stat-value {
+  display: block;
+  margin-top: calc(18px - 0.25em);
+  margin-bottom: -0.25em;
+  /* The face of an engraved number is its background, cut to its glyphs (see Depth), and a background covers only
+     the box of the number. As tall as the digits, the box would cut off the tail of a comma below them and an accent
+     above: it reaches 0.25em further each way, and its margins take back what its padding adds, so nothing moves. */
+  padding-block: 0.25em;
   font-family: var(--font-plex);
   font-stretch: var(--plex-width);
-  font-size: 4rem;
+  font-size: 2.5rem;
   font-weight: 600;
-  line-height: 0.8;
-  letter-spacing: -0.01em;
+  line-height: 0.85;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The bar sits at the bottom, at the same height in every tile, as thick as those of the dashboard */
+.stat-bar {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.stat-bar .bar-track {
+  height: 10px;
 }
 
 /* Four tiles side by side would break the longest label: two rows of two */
@@ -629,17 +701,13 @@ button {
 /* Two tiles side by side have little room: less padding, a smaller label and a smaller number */
 @container tiles (max-width: 560px) {
   .stat-tile {
-    gap: 12px;
-    min-height: 120px;
-    padding: 0 16px;
-  }
-
-  .stat-label {
-    font-size: 0.95rem;
+    min-height: 130px;
+    padding: 12px 14px 16px;
   }
 
   .stat-value {
-    font-size: 3rem;
+    margin-top: calc(14px - 0.25em);
+    font-size: 2.1rem;
   }
 }
 
@@ -647,10 +715,6 @@ button {
 @container tiles (max-width: 380px) {
   .stat-tiles {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stat-tile {
-    min-height: 108px;
   }
 }
 
@@ -770,20 +834,6 @@ button {
   padding-top: 6px;
 }
 
-.side-rail-footer {
-  position: relative;
-  padding-top: 4px;
-}
-
-/* In the strip the settings open to its right, level with their button */
-.settings-menu.settings-menu-beside {
-  left: calc(100% + 16px);
-  right: auto;
-  bottom: 0;
-  width: 232px;
-  animation: fadeIn 0.12s ease-out;
-}
-
 .rail-item {
   display: flex;
   align-items: center;
@@ -822,12 +872,6 @@ button {
   /* The space of the scrollbar is always reserved, so the items do not shift when it appears */
   scrollbar-gutter: stable;
   padding: 12px 0 10px 8px;
-}
-
-.side-panel-footer {
-  position: relative;
-  /* 10px on the right, like the scrollbar space of the list above */
-  padding: 2px 10px 6px 8px;
 }
 
 .section-label {
@@ -900,12 +944,15 @@ button {
   color: inherit;
 }
 
-/* Says that a page of the menu is not built yet */
-.menu-tag {
-  flex-shrink: 0;
-  font-size: 0.64rem;
-  font-weight: 600;
-  color: var(--text-strong);
+/* A value that cannot be picked for now: the Claude API without a key */
+.menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.menu-item:disabled:hover {
+  background: transparent;
+  color: var(--text-secondary);
 }
 
 /* A filter above the table: a button that reads "Sévérité : Toutes" and opens the list of its values */
@@ -970,6 +1017,81 @@ button {
   animation: fadeIn 0.1s ease-out;
 }
 
+/* The panel of the button "Filtres" (MoreFilters.tsx): the order and the triage on the left, the fields on the right,
+   and at its foot the key that applies them. It is taller than a list: it can grow to most of the window. */
+.filter-menu.more-filters {
+  gap: 0;
+  width: 600px;
+  max-height: min(78vh, 640px);
+  padding: 12px 14px 0;
+}
+
+.more-filters-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 4px 20px;
+}
+
+.more-filters .section-label {
+  display: block;
+  padding: 0 2px;
+  margin: 0 0 6px;
+}
+
+.more-filters-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 14px;
+}
+
+.more-filters-field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.more-filters-period {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.more-filters-sub {
+  display: block;
+  margin: 0 2px 4px;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.more-filters-error {
+  display: block;
+  margin: 4px 2px 0;
+  font-size: 0.7rem;
+  color: var(--severity-critical);
+}
+
+.more-filters .segmented {
+  display: flex;
+}
+
+.more-filters .segmented button {
+  flex: 1 1 0;
+}
+
+/* The key that applies, at the foot of the panel, above the line carved like the one above a footer */
+.more-filters-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 -14px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-default);
+  background: var(--surface-panel);
+}
+
 /* On a narrow screen a list under its button would run off the right edge:
    it opens under the whole row of filters instead, as wide as the panel. */
 @media (max-width: 640px) {
@@ -983,33 +1105,14 @@ button {
     min-width: 0;
     max-width: none;
   }
-}
 
-/* Settings menu: opens above the button at the bottom of the side panel */
+  .filter-menu.more-filters {
+    width: auto;
+  }
 
-.settings-menu {
-  position: absolute;
-  /* Beside the strip it would take its resize pointer */
-  cursor: default;
-  left: 8px;
-  right: 10px;
-  bottom: calc(100% + 6px);
-  z-index: 5;
-  padding: 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--surface-panel);
-  box-shadow: var(--shadow-lg);
-  animation: slideUp 0.12s ease-out;
-}
-
-.settings-menu .section-label {
-  padding: 0 2px 6px;
-}
-
-/* One setting under the other */
-.settings-menu > div + div {
-  margin-top: 12px;
+  .more-filters-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Two or more options side by side, one of them selected */
@@ -1171,6 +1274,1547 @@ button {
   background: var(--fill);
 }
 
+/* A row of the table opens its alert. Its title is the link: the keyboard reaches it, and it opens in a new tab. */
+
+.alert-row {
+  cursor: pointer;
+}
+
+.row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.row-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-blue) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * The page of one alert: the key back to the list, then the sections of the alert side by side, then the alert as
+ * the SIEM stored it, across the whole width. Every space between two of them is the gutter of the page, 12px,
+ * down to the end of the page. The assistant is in a bubble in the corner of the window (see "The assistant").
+ */
+
+.alert-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Back to the list, on the page rather than in a panel. 28px tall under the 12px gutter of the page, it is centred on
+   the logo of the menu, and the sections under it start at the height of the line of the menu: 12 + 28 + 12 = 52. */
+.alert-back {
+  align-self: flex-start;
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Sections side by side (Columns.tsx): one column of the grid per column of sections. The columns are as tall as
+   the tallest, and the last section of each one reaches down to its end: they all end on one line, with no hole
+   between two sections. */
+.masonry {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.masonry-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.masonry-column > :last-child {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.masonry-column > :last-child > * {
+  flex-grow: 1;
+}
+
+/* While Columns.tsx measures the sections, each one has its own height */
+.masonry.measuring .masonry-column > :last-child,
+.masonry.measuring .masonry-column > :last-child > * {
+  flex-grow: 0;
+}
+
+/* Facts: the name on the left, the value on the right. The names have one width on the whole page,
+   so the values of every section start at the same place. */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 0;
+  padding: 14px 16px 15px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.facts dt {
+  min-width: 0;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.facts dd.mono {
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+}
+
+/* A long value goes under its name, across the whole section, close to its name */
+.facts dd.long {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+
+/* A section in a narrow column (three side by side on a wide screen) gives its names less room, so that its values
+   are not squeezed into a few characters per line */
+.masonry .panel {
+  container: section / inline-size;
+}
+
+@container section (max-width: 480px) {
+  .facts {
+    grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+  }
+}
+
+/* On a phone the name goes above its value */
+@media (max-width: 560px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .facts dd + dt {
+    margin-top: 8px;
+  }
+
+  .facts dd.long {
+    margin-top: 0;
+  }
+}
+
+/* The alert as the SIEM stored it, whole. A line too long for the width (a body, a header) is wrapped, not cut. */
+.raw-json {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The assistant: a button in the bottom right corner of the window opens it in a panel that floats over the page,
+ * in the same corner. The panel holds the conversation, and under it the question being written.
+ * Both stay under the menu that opens over the page on a narrow screen.
+ */
+
+.agent-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bevel-dark);
+  border-radius: var(--radius-lg);
+  transition: background var(--transition-fast);
+}
+
+.agent-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  height: min(620px, calc(100vh - 40px));
+  height: min(620px, calc(100dvh - 40px));
+  animation: slideUp 0.15s ease-out;
+}
+
+.agent-panel:focus-visible {
+  outline: none;
+}
+
+/* The title, the model and the button that closes the panel stay on one line */
+.agent-panel .panel-header {
+  flex-wrap: nowrap;
+}
+
+.agent-icon {
+  flex-shrink: 0;
+}
+
+/* On a phone the panel takes the width of the window, less its margins, and nearly its height */
+@media (max-width: 560px) {
+  .agent-launcher {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .agent-panel {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    max-width: none;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+  }
+}
+
+.chat-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+
+.chat-message {
+  max-width: 92%;
+  padding: 8px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The analyst's questions on the right, tinted like a set filter; the answers on the left */
+.chat-message[data-role="user"] {
+  align-self: flex-end;
+  border-color: var(--border-accent);
+  background: var(--accent-blue-subtle);
+  color: var(--text-strong);
+}
+
+.chat-message[data-role="assistant"] {
+  align-self: flex-start;
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* A formatted answer (Markdown.tsx): its own paragraphs and lists replace the line breaks of plain text */
+.chat-message .markdown {
+  white-space: normal;
+}
+
+.markdown > * + *,
+.markdown li > ul,
+.markdown li > ol {
+  margin-top: 6px;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 18px;
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ul ul {
+  list-style: circle;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
+.markdown li + li {
+  margin-top: 3px;
+}
+
+.markdown li::marker {
+  color: var(--text-tertiary);
+}
+
+.markdown strong {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.markdown code,
+.markdown pre {
+  border-radius: var(--radius-sm);
+  background: var(--well-bg);
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+}
+
+.markdown code {
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+}
+
+/* Long lines are wrapped rather than cut */
+.markdown pre {
+  padding: 8px 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-hint {
+  margin: auto 0;
+  padding: 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* Under the hint: the keys of the question box */
+.chat-keys {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-tertiary);
+}
+
+.chat-failure {
+  margin: 0;
+  color: var(--accent-error);
+}
+
+.chat-form {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+}
+
+/* One line tall, as tall as the key beside it. It grows with the question (AlertChat.tsx) up to its highest,
+   then scrolls; the key stays level with its last line. */
+.chat-input {
+  flex: 1;
+  min-height: 34px;
+  max-height: 160px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-input);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  line-height: 18px;
+  resize: none;
+}
+
+.chat-form .glow-btn {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.chat-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.chat-input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-blue) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.chat-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/*
+ * The band above the sections of an alert: the key back to the list on the left, the actions on the right.
+ * As tall as the key, so the sections still start at the height of the line of the menu. It stands above the
+ * sections, so that the list of "Fermer" opens over them.
+ */
+
+.alert-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The keys of the band, as tall as the key back to the list */
+.toolbar-btn {
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.action-error {
+  font-size: 0.74rem;
+  color: var(--accent-error);
+}
+
+/* The list under "Fermer": the verdict, a note, the alerts like this one, and the key that closes */
+.action-item {
+  position: relative;
+}
+
+.action-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  animation: slideUp 0.12s ease-out;
+}
+
+.action-menu .section-label {
+  padding: 2px 2px 0;
+}
+
+.verdict-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* A verdict: its bead, its name, and under it what it means */
+.verdict-option {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 10px;
+}
+
+.verdict-option .severity-dot {
+  margin-top: 3px;
+}
+
+.verdict-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.verdict-name {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.verdict-hint {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.verdict-option[aria-checked="true"] .verdict-name,
+.verdict-option[aria-checked="true"] .verdict-hint {
+  color: inherit;
+}
+
+.action-note {
+  flex: none;
+  width: 100%;
+  min-height: 54px;
+}
+
+/* A box to tick, and what it does */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+}
+
+.action-menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+/* The history of an alert: one line per decision, the oldest first, and under it the box to add a note */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px 15px;
+  list-style: none;
+}
+
+.history-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.history-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--text-tertiary);
+}
+
+.history-entry[data-action="acknowledge"] .history-icon {
+  color: var(--status-acknowledged);
+}
+
+.history-entry[data-action="reopen"] .history-icon {
+  color: var(--status-new);
+}
+
+.history-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.history-others {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-tertiary);
+}
+
+.history-comment {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-hover);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history-at {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+.history-form {
+  flex-wrap: nowrap;
+}
+
+/* A bead and its label, as the state of a part of the harness */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The name of the analyst, in the settings */
+.settings-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+}
+
+.settings-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/*
+ * The other pages: the dashboard, the detection page, the journal. Panels one under the other, 12px apart, the
+ * sections side by side in columns as on the page of an alert (Columns.tsx), or on a grid (the dashboard).
+ */
+
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* What goes on the right of the bar of a panel: a legend, a note */
+.panel-aside {
+  min-width: 0;
+  margin-left: auto;
+  padding: 0 4px;
+}
+
+/* The content of a panel that is not a list of facts, with the same margins */
+.panel-body {
+  padding: 14px 16px 15px;
+}
+
+/* Under facts, or over them, the margins of both would add up */
+.facts + .panel-body,
+.panel-body + .facts {
+  padding-top: 0;
+}
+
+.panel-note {
+  margin: 0 0 12px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.panel-aside .panel-note {
+  margin: 0;
+}
+
+.panel-empty {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/*
+ * Charts (charts.tsx): a track cut into the panel, and in it a bar of coloured glass, its colour in --fill.
+ * Their surfaces are in the Depth section.
+ */
+
+.bar-track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* Bars under one another: the labels in one column, so that every bar starts at the same place */
+.bar-list {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(72px, 1fr) max-content;
+  align-items: center;
+  gap: 9px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+
+.bar-list li {
+  display: contents;
+}
+
+.bar-label {
+  min-width: 0;
+  color: var(--text-primary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.bar-label.mono {
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+}
+
+.bar-value {
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+/* What each colour of a chart stands for */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* One column per hour, its parts stacked from the bottom, on a scale with two lines; the days under it */
+.hour-chart {
+  padding: 8px 0 0 48px;
+}
+
+.hour-chart-plot {
+  position: relative;
+  height: 200px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.hour-chart-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.hour-chart-line > span {
+  position: absolute;
+  top: -0.6em;
+  right: calc(100% + 8px);
+  font-family: var(--font-jetbrains);
+  font-size: 0.66rem;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+}
+
+.hour-chart-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 1px;
+}
+
+.hour-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+
+.hour-column:hover {
+  background: var(--surface-hover);
+}
+
+.hour-column > span {
+  display: block;
+  flex-shrink: 0;
+}
+
+.hour-chart-axis {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+}
+
+.hour-chart-axis span {
+  position: absolute;
+  top: 0;
+  padding-left: 5px;
+  border-left: 1px solid var(--border-strong);
+  font-size: 0.68rem;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+}
+
+/* Stacked (the cards of the dashboard): the name and the figure on one line, the bar under them across the card */
+.bar-list.stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.bar-list.stacked li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.bar-list.stacked .bar-track {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.bar-list.stacked .bar-value {
+  color: var(--text-strong);
+}
+
+/* After a figure, its share of the whole */
+.bar-share {
+  margin-left: 8px;
+  color: var(--text-tertiary);
+}
+
+/* After a name, the code that goes with it (the technique or the tactic of ATT&CK) */
+.bar-code {
+  margin-left: 7px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.66rem;
+  color: var(--text-tertiary);
+}
+
+/* Lines over the hours (LineChart): drawn over the plot of the hours, two pixels thick whatever the width */
+.line-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line-chart-line,
+.line-chart-shine {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-chart-line {
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A few wide columns (ColumnChart): their value on their cap, their name under them. Room is left above the plot
+   for the value of a column as high as the scale. */
+.column-chart {
+  padding: 22px 0 0 48px;
+}
+
+.column-chart-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.column-slot {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.column-slot:hover {
+  background: var(--surface-hover);
+}
+
+.column-value {
+  margin-bottom: 5px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+/* A column stands in a track cut into the panel, as tall as the scale; its value is over its glass */
+.column-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: min(30px, 56%);
+  height: 100%;
+  border-radius: 2px 2px 0 0;
+}
+
+.column-fill {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+}
+
+.column-track .column-value {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.column-chart-labels {
+  display: flex;
+  margin-top: 6px;
+}
+
+.column-chart-labels span {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.68rem;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+}
+
+/* Thin tracks, under a figure: one share, or the parts of a whole side by side */
+.share-bar,
+.split-bar {
+  height: 6px;
+}
+
+.split-bar {
+  display: flex;
+}
+
+.split-bar .bar-fill {
+  border-radius: 0;
+}
+
+/* A small table in a panel: the evaluation of the classifier, its precision per attack */
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.mini-table th {
+  padding: 0 12px 8px 0;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+}
+
+.mini-table th.text-right {
+  text-align: right;
+}
+
+.mini-table td {
+  padding: 7px 12px 7px 0;
+  border-top: 1px solid var(--rule-dark);
+  box-shadow: inset 0 1px 0 var(--rule-light);
+  vertical-align: middle;
+}
+
+.mini-table td.mini-table-caption {
+  padding-top: 14px;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.rate .share-bar {
+  width: 72px;
+  height: 8px;
+}
+
+.rate-value {
+  min-width: 3.4em;
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tiers of the triage, side by side, an arrow from each one to the next.
+   Two by two where the panel is narrow, one under the other on a phone. */
+.tier-flow-frame {
+  container: tiers / inline-size;
+}
+
+.tier-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+
+.tier-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--bevel-dark);
+  border-radius: var(--radius-lg);
+}
+
+.tier-number {
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+}
+
+.tier-name {
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-strong);
+}
+
+.tier-role {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.tier-figures {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.78rem;
+}
+
+.tier-model {
+  font-family: var(--font-jetbrains);
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.tier-arrow {
+  position: absolute;
+  top: 50%;
+  right: -21px;
+  color: var(--text-tertiary);
+  transform: translateY(-50%);
+}
+
+@container tiers (max-width: 820px) {
+  .tier-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The arrow at the end of a row would point out of the panel */
+  .tier-card:nth-child(2n) .tier-arrow {
+    display: none;
+  }
+}
+
+@container tiers (max-width: 460px) {
+  .tier-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tier-arrow {
+    display: none;
+  }
+}
+
+/* The journal: what was done, to which alert, and the verdict or the note */
+.journal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.journal-action[data-action="acknowledge"] {
+  color: var(--status-acknowledged);
+}
+
+.journal-action[data-action="reopen"] {
+  color: var(--status-new);
+}
+
+.journal-alert {
+  min-width: 14rem;
+}
+
+.journal-detail {
+  min-width: 12rem;
+  max-width: 30rem;
+}
+
+.journal-comment {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A note that ends what holds it needs no space under it; two bodies in a row share one margin */
+.panel-note:last-child {
+  margin-bottom: 0;
+}
+
+.panel-body + .panel-body {
+  padding-top: 0;
+}
+
+/* A link inside a text or a list, rather than a row that opens: in the accent, underlined under the pointer */
+.text-link {
+  color: var(--text-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.text-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-blue) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* A small heading inside the body of a panel, over one of its parts (the hosts of the network, the outside ones) */
+.sub-label {
+  margin: 0 0 8px;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+}
+
+* + .sub-label {
+  margin-top: 16px;
+}
+
+/* What an action on a whole incident changed, beside its buttons */
+.action-done {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/*
+ * The incidents: their list (IncidentsPage.tsx), the open ones on the dashboard, the page of one
+ */
+
+/* The title of an incident, and under it its number and what it is made of */
+.incident-cell {
+  min-width: 16rem;
+  max-width: 34rem;
+}
+
+.incident-cell .row-link {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.incident-sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+/* The two ends of a chain, under its signature: on one line when the column allows, else one under the other */
+.chain-pair {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+.chain-pair > span {
+  white-space: nowrap;
+}
+
+/* What the medium model wrote of the incident, over its facts */
+.incident-summary p:first-child {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+/* The open attacks of the dashboard: one row each, its bead, its title and under it its number and its attack, and
+   on the right its size, in the sizes of the bars of the other cards. The bead and the size sit on the first line of
+   the title. */
+.incident-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: -6px -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.incident-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) max-content;
+  align-items: start;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.incident-link .severity-dot {
+  margin-top: 3px;
+}
+
+.incident-link-title {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.05rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.incident-link-sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+.incident-link-value {
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+  line-height: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+
+.incident-link:hover {
+  background: var(--item-hover);
+}
+
+.incident-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-blue) 60%, transparent);
+  outline-offset: 1px;
+}
+
+/*
+ * A long job (JobProgress.tsx): its state and its stage, a track that fills, its last messages
+ */
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--bevel-dark);
+  border-radius: var(--radius-md);
+}
+
+.job-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.78rem;
+}
+
+.job-figure {
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.job-error {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--accent-error);
+  overflow-wrap: anywhere;
+}
+
+.job-log {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-jetbrains);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.job-log li {
+  display: flex;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.job-at {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+/* The verdicts the retraining can use, and how far they are from what it needs */
+.retrain-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+/* The last failed call of a tier, under the outcomes of the calls */
+.health-failure {
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * A report for management (ReportPage.tsx): a document on one panel, its sections one under the other.
+ * Printed, it is in the light theme, without the menu and the keys above it.
+ */
+
+.report {
+  padding: 28px 32px 32px;
+}
+
+.report-head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule-dark);
+  box-shadow: 0 1px 0 var(--rule-light);
+}
+
+.report-title {
+  margin: 0;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+.report-period {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.report-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  color: var(--text-tertiary);
+}
+
+.report-section {
+  padding-top: 24px;
+}
+
+.report-section h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+}
+
+.report-text {
+  max-width: 76ch;
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.report-highlights {
+  max-width: 76ch;
+  margin: 0 0 12px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.report-highlights li + li {
+  margin-top: 4px;
+}
+
+.report-highlights li::marker {
+  color: var(--text-tertiary);
+}
+
+/* The figures, part of the page rather than boxes on it: as many columns as the width holds, each figure under the
+   carved line of the tables of the document, its name in the type of the text and its number large under it */
+.report-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 32px;
+  margin: 0;
+}
+
+.report-figures > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 11px 0 16px;
+  border-top: 1px solid var(--rule-dark);
+  box-shadow: inset 0 1px 0 var(--rule-light);
+}
+
+.report-figures dt {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Pushed to the bottom of its cell: a name on two lines does not move its number out of the line of the others.
+   Its box reaches below the digits, for the tail of a comma (see .stat-value). */
+.report-figures dd {
+  margin: auto 0 -0.25em;
+  padding-top: 4px;
+  padding-bottom: 0.25em;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+@media (max-width: 560px) {
+  .report {
+    padding: 20px 16px 24px;
+  }
+}
+
+@media print {
+  .side-panel,
+  .side-rail,
+  .side-backdrop,
+  .alert-toolbar,
+  .agent-launcher,
+  .agent-panel {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  /* The report is the page itself: no edge, no frame, no shadow (.panel.report outweighs the depth of a panel) */
+  .panel.report {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .panel.report::after {
+    display: none;
+  }
+
+  .report-section {
+    break-inside: avoid;
+  }
+
+  /* Paper does not get the backgrounds unless asked for in the dialog, and the face of an engraved number is a
+     background: the figures print in plain black instead */
+  .report .report-figures dd {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: #000000;
+    filter: none;
+  }
+
+  /* The beads and the bars keep their colours on paper */
+  .report .severity-dot,
+  .report .bar-fill {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* Entrance animations */
 
 @keyframes fadeIn {
@@ -1199,6 +2843,470 @@ button {
 }
 
 /*
+ * The dashboard (DashboardPage.tsx), made like a well-made dashboard of a spreadsheet: a row of six key figures, then
+ * cards of one make on a grid, three side by side where the page is wide, two where it is narrower, one on a phone.
+ * Every card has its title in its bar, a line that says what it counts, then a list (of bars, of incidents or of
+ * facts) in the same sizes everywhere. The colours are those of the meanings (alertValues.ts, TONES).
+ * Narrow and wide are measured on the page itself, since the menu takes its share of the window.
+ */
+
+.dashboard {
+  container: dashboard / inline-size;
+}
+
+.kpi-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* A key figure (KpiCard.tsx): its name beside its icon in the colour of its subject, the figure, a line of context,
+   and a bar at the bottom, at the same height in every card of the row */
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 13px 16px 15px;
+}
+
+.kpi-card-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+}
+
+/* Pulled left by the empty margin every icon is drawn with, so that its strokes line up with the figure */
+.kpi-card-icon {
+  flex-shrink: 0;
+  margin-left: -2px;
+  color: var(--tone);
+}
+
+/* Engraved like the number of a tile of the alerts (.stat-value, see Depth), a little smaller: six of them share a row */
+.kpi-card-value {
+  margin-top: calc(18px - 0.25em);
+  margin-bottom: -0.25em;
+  /* The face of an engraved number is its background, cut to its glyphs (see Depth), and a background covers only
+     the box of the number. As tall as the digits, the box would cut off the tail of a comma below them and an accent
+     above: it reaches 0.25em further each way, and its margins take back what its padding adds, so nothing moves. */
+  padding-block: 0.25em;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 2.15rem;
+  font-weight: 600;
+  /* The line of the size the figure had at 2.5rem: the card keeps its height, the figure is centred in it */
+  line-height: 2.125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+
+.kpi-card-sub {
+  margin-top: 10px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.kpi-card-bar {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* As thick as the bars of the cards */
+.kpi-card-bar .bar-track {
+  height: 10px;
+}
+
+/* Six side by side would break the longest names: two rows of three, then three rows of two, then one a row */
+@container dashboard (max-width: 1300px) {
+  .kpi-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container dashboard (max-width: 640px) {
+  .kpi-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-card {
+    padding: 11px 12px 13px;
+  }
+
+  .kpi-card-value {
+    margin-top: calc(14px - 0.25em);
+    font-size: 1.85rem;
+    line-height: 1.785rem;
+  }
+}
+
+@container dashboard (max-width: 340px) {
+  .kpi-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The cards: on each row a wide one across two columns and a narrow one. In two columns a wide one takes both, the
+   narrow ones go two by two (dense) and the last one takes both too; then one column. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card-grid > .card-wide {
+  grid-column: span 2;
+}
+
+/* What a card holds is laid out for its own width (two lists side by side, the columns of a table) */
+.card-grid > .panel {
+  container: card / inline-size;
+}
+
+@container dashboard (max-width: 1100px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+
+  .card-grid > .card-wide,
+  .card-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container dashboard (max-width: 720px) {
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The charts of the cards are all as tall: the cards of a row then end together */
+.card-body .hour-chart-plot {
+  height: 280px;
+}
+
+/* The legend of a chart of the hours under it, as in a spreadsheet, from where the columns start */
+.card-body .hour-chart + .legend {
+  margin-top: 12px;
+  padding-left: 48px;
+}
+
+/* Lists side by side in a card, each under its small heading; one under the other in a narrow card */
+.card-columns {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 18px 32px;
+}
+
+@container card (max-width: 620px) {
+  .card-columns {
+    grid-auto-flow: row;
+  }
+}
+
+/* The ring of the outcomes, and under it what each colour is, its count and its share */
+.donut {
+  position: relative;
+  width: min(224px, 80%);
+  aspect-ratio: 1;
+  margin: 2px auto 20px;
+}
+
+.donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.donut-track,
+.donut-part {
+  fill: none;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+/* As the number of a tile of the alerts (engraved the same way, see Depth), as large as the ring leaves room for */
+.donut-value {
+  margin-block: -0.25em;
+  /* The face of an engraved number is its background, cut to its glyphs (see Depth), and a background covers only
+     the box of the number. As tall as the digits, the box would cut off the tail of a comma below them and an accent
+     above: it reaches 0.25em further each way, and its margins take back what its padding adds, so nothing moves. */
+  padding-block: 0.25em;
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-strong);
+}
+
+.donut-caption {
+  font-size: 0.68rem;
+  color: var(--text-tertiary);
+}
+
+.key-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+
+.key-list li {
+  display: contents;
+}
+
+.key-label {
+  min-width: 0;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.key-value,
+.key-share {
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.key-value {
+  color: var(--text-strong);
+}
+
+.key-share {
+  min-width: 3.4em;
+  color: var(--text-tertiary);
+}
+
+/* The table of the attacks: the bar of the incidents of each one in its cell, beside their number */
+.attack-table th:nth-child(3) {
+  width: 36%;
+}
+
+.attack-table td.mono {
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+  color: var(--text-strong);
+}
+
+.cell-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 7rem;
+}
+
+.cell-bar .bar-track {
+  flex: 1 1 auto;
+}
+
+.cell-bar-value {
+  min-width: 2.2em;
+  font-family: var(--font-jetbrains);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-strong);
+}
+
+/* In a narrow card the tactic is left to the chart of the open incidents, and the bars are shorter */
+@container card (max-width: 520px) {
+  .attack-tactic {
+    display: none;
+  }
+
+  .cell-bar {
+    min-width: 3.5rem;
+  }
+
+  .attack-table td:last-child,
+  .attack-table th:last-child {
+    padding-right: 0;
+  }
+}
+
+/* The facts of a card (the team, the system): one row each, the name on the left in the type of the names of the
+   bars, the value on the right in that of their figures, on a phone too */
+.card-body .facts {
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  gap: 10px 16px;
+  padding: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.card-body .facts dt {
+  font-family: var(--font-body);
+  font-stretch: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+
+.card-body .facts dd {
+  text-align: right;
+  color: var(--text-strong);
+}
+
+.card-body .facts dd + dt {
+  margin-top: 0;
+}
+
+.card-body .facts + .sub-label {
+  margin-top: 18px;
+}
+
+/*
+ * The detection page (DetectionPage.tsx): the advice, one line each with a stripe in the colour of its urgency, and
+ * the table of the detection rules
+ */
+
+.advice-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.advice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--tone);
+}
+
+.advice + .advice {
+  box-shadow: inset 0 1px 0 var(--rule-dark), inset 0 2px 0 var(--rule-light);
+}
+
+.advice-list .advice:last-child {
+  border-bottom-left-radius: calc(var(--radius-lg) - 1px);
+}
+
+.advice-icon {
+  flex-shrink: 0;
+  stroke: var(--tone);
+}
+
+.advice-body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.advice-title {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow-wrap: break-word;
+}
+
+.advice-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+.advice-action {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+/* On a narrow screen the text takes the line beside its icon, and the key goes under it */
+@media (max-width: 640px) {
+  .advice {
+    flex-wrap: wrap;
+  }
+
+  .advice-body {
+    flex-basis: calc(100% - 32px);
+  }
+
+  .advice-action {
+    margin-left: 32px;
+  }
+}
+
+.rule-cell {
+  min-width: 16rem;
+  max-width: 30rem;
+}
+
+.rule-cell .row-link {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.rule-training {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.handling-cell {
+  min-width: 9rem;
+}
+
+.handling-cell .split-bar {
+  width: 100%;
+  max-width: 11rem;
+  height: 8px;
+}
+
+.handling-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.verdict-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+}
+
+/* A filter in the bar of a section, at its right: its list opens toward the left */
+.panel-aside .filter-menu {
+  right: 0;
+  left: auto;
+}
+
+/*
  * Depth
  *
  * Everything that makes the dashboard look built out of physical parts is here, so that it can be tuned in one place.
@@ -1217,13 +3325,29 @@ button {
 /* ---- Raised slabs: panels, the lists that open over the page.
         A panel has the edge of the menu: a dark line, and a lit one just inside it. */
 
+/* No shaded line inside its lower edge, unlike the lists that open over the page: it would dim the lit line of the
+   frame there, and the bottom would look unframed */
 .panel {
   border-color: var(--bevel-dark);
-  box-shadow: var(--slab-shadow);
+  box-shadow: var(--panel-shadow);
+}
+
+/* The edge of a panel is that of the menu on its right side: a dark line, and just inside it a lit one, all around,
+   for a little contrast between the panel and the page. The lit line lies over what the panel holds (a table, a
+   chart reach its sides) and lets the pointer through. */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--bevel-light);
+  border-radius: calc(var(--radius-lg) - 1px);
+  pointer-events: none;
 }
 
 .filter-menu,
-.settings-menu {
+.agent-panel,
+.action-menu {
   box-shadow: var(--slab-shadow), var(--shadow-lg);
 }
 
@@ -1239,27 +3363,29 @@ button {
   box-shadow: inset 0 1px 0 var(--bevel-light), inset -1px 0 0 var(--bevel-light), 6px 0 18px -6px var(--bevel-dark);
 }
 
-/* ---- Tiles: keys made of the same material */
+/* ---- Tiles: keys made of the same material, the tiers of the detection page. The stat tiles are panels: the bar
+        of a panel over its body. */
 
-.stat-tile {
+.tier-card {
   background: var(--face), var(--sidebar-bg);
-  box-shadow: var(--face-edge), var(--tile-drop);
+  box-shadow: var(--face-edge), var(--key-drop);
 }
 
 /* Under the pointer: the tone of a row of the table under the pointer, like everything that can be picked
-   (see "Under the pointer") */
+   (see "Under the pointer"), over the bar and the body */
 .stat-tile:hover {
-  background: linear-gradient(var(--surface-hover), var(--surface-hover)), var(--face), var(--sidebar-bg);
+  background: linear-gradient(var(--surface-hover), var(--surface-hover)),
+    linear-gradient(180deg, var(--canvas-gradient-start), var(--canvas-gradient-end));
 }
 
 /* Selected: the tile is under blue glass (see "Selected" below). Its label and its number stay as they are,
    plain white or black; its icon stays blue. */
 .stat-tile[aria-pressed="true"] {
   border-color: var(--selected-border);
-  background: var(--selected-face), var(--face), var(--sidebar-bg);
+  background: var(--selected-face), var(--sidebar-bg);
   color: var(--selected-text);
   text-shadow: var(--selected-text-shadow);
-  box-shadow: var(--selected-edge), var(--tile-drop);
+  box-shadow: var(--selected-edge), var(--panel-shadow);
 }
 
 .stat-tile[aria-pressed="true"] .stat-label {
@@ -1281,12 +3407,34 @@ button {
   transform: translateY(2px);
 }
 
+/* ---- The button of the assistant: a key of that material too, standing above the page like a tile */
+
+.agent-launcher {
+  background: var(--face), var(--sidebar-bg);
+  box-shadow: var(--face-edge), var(--tile-drop);
+}
+
+.agent-launcher:hover {
+  background: linear-gradient(var(--item-hover), var(--item-hover)), var(--face), var(--sidebar-bg);
+}
+
+.agent-launcher:active {
+  box-shadow: var(--pressed-shadow);
+}
+
+.agent-launcher:active svg {
+  transform: translateY(1px);
+}
+
 /* The number is engraved in the tile, barely: its upper part is in the shade of the cut, the rim above it is dark,
    the lip under it catches a little light.
    Its face is a background cut to the shape of the digits, so the rim and the lip have to be a filter:
    a text shadow would be drawn over that face instead of around it. */
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .stat-value {
+  .stat-value,
+  .kpi-card-value,
+  .donut-value,
+  .report-figures dd {
     background: var(--number-face);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1296,15 +3444,33 @@ button {
   }
 }
 
-.stat-tile svg {
+.stat-tile svg,
+.kpi-card-icon,
+.agent-launcher svg,
+.agent-icon {
   filter: drop-shadow(0 1px 0 var(--bevel-dark));
+}
+
+/* ---- Icons in coloured glass (GlassIcon.tsx): the three tones of the blue glass, made from the colour of the icon */
+.glass-stop-top {
+  stop-color: color-mix(in srgb, var(--tone) 42%, #FFFFFF);
+}
+
+.glass-stop-mid {
+  stop-color: var(--tone);
+}
+
+.glass-stop-bottom {
+  stop-color: color-mix(in srgb, var(--tone) 72%, #000000);
 }
 
 /* ---- Accent icons are drawn in blue glass: light at their top, deeper at their bottom.
         The gradient is defined once, in App.tsx; the accent color is what shows if it is missing. */
 
 .stat-tile svg,
-.status[data-status="new"] svg {
+.status[data-status="new"] svg,
+.agent-launcher svg,
+.agent-icon {
   stroke: url(#glass-blue) var(--accent-blue);
 }
 
@@ -1325,6 +3491,9 @@ button {
 .panel-footer {
   border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
   background: var(--sidebar-bg);
+  /* Its bottom edge is lit like the top edge of a header: on the lighter material of the bar the frame of the panel
+     alone would barely show */
+  box-shadow: inset 0 -1px 0 var(--bevel-light);
 }
 
 /* ---- The rows of the table lie in the panel, lower than its bars, which shade the first of them.
@@ -1388,8 +3557,7 @@ button {
 }
 
 /* What is written or drawn on a selected key has the color of its label, with the same thin shadow */
-.filter-chip[data-active="true"] strong,
-.menu-item[aria-current="page"] .menu-tag {
+.filter-chip[data-active="true"] strong {
   color: inherit;
   text-shadow: inherit;
 }
@@ -1427,6 +3595,67 @@ button {
 }
 
 /* ---- Hollows */
+
+/* The question being written: cut into the bar under the conversation. The name of the analyst, a box to tick. */
+.chat-input,
+.settings-input,
+.check {
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+/* A ticked box is a key of blue glass, like everything selected */
+.check-row[aria-checked="true"] .check {
+  border-color: var(--selected-border);
+  background: var(--selected-face);
+  color: var(--selected-text);
+  box-shadow: var(--selected-edge);
+}
+
+/* The charts: a track cut into the panel, and in it a bar of coloured glass, with the reflection of the confidence */
+.bar-track {
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+.bar-fill,
+.legend-swatch,
+.hour-column > span {
+  background: var(--glass-shine), var(--fill);
+  box-shadow: 0 1px 1px var(--bevel-dark);
+}
+
+/* A column is tall rather than long: the reflection of its glass lies on its left half rather than its upper half.
+   The parts of a column of the hours touch, so they cast no shadow on one another; a column of the days stands in
+   its track and casts one, like a bar. */
+.column-fill,
+.hour-column > span {
+  background: var(--glass-shine-side), var(--fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.column-fill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 1px var(--bevel-dark);
+}
+
+.column-track {
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+/* A line is a thin rod of the glass: its colour, a reflection along its middle, and its shadow on the panel */
+.line-chart {
+  filter: drop-shadow(0 1px 1px var(--bevel-dark));
+}
+
+.line-chart-shine {
+  stroke: rgba(255, 255, 255, 0.4);
+}
+
+/* The ring of the outcomes is cut into the panel like a track: the hollow shows between two of its parts */
+.donut-track {
+  stroke: var(--well-bg);
+}
 
 /* A group of options: a hollow in which the chosen option is a raised key */
 .segmented {
@@ -1479,9 +3708,10 @@ button {
 
 /* Text pressed into the surface */
 .data-table th,
+.mini-table th,
 .section-label,
-.stat-label,
-.menu-tag {
+.sub-label,
+.tier-number {
   text-shadow: var(--text-carved);
 }
 
@@ -1495,4 +3725,158 @@ button {
   .show-if-slow {
     animation: fadeIn 1ms 400ms both !important;
   }
+}
+
+/* Settings: the setup guide, the commands to copy, and the lists of models */
+
+.side-panel-footer {
+  padding: 6px 10px 8px 8px;
+}
+
+.side-rail-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 8px;
+}
+
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-step {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+}
+
+.setup-step[data-state="done"] {
+  border-color: color-mix(in srgb, var(--severity-low) 35%, var(--border-default));
+}
+
+.setup-step-number {
+  padding-top: 2px;
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+.setup-step-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.setup-step-detail {
+  grid-column: 2;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.setup-step-action {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.setup-step-progress {
+  grid-column: 2 / span 2;
+}
+
+@media (max-width: 640px) {
+  .setup-step {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .setup-step-action {
+    grid-column: 2;
+    grid-row: auto;
+    align-items: flex-start;
+  }
+
+  .setup-step-progress {
+    grid-column: 2;
+  }
+}
+
+.command {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-elevated);
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+  color: var(--text-primary);
+}
+
+.command code {
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-elevated);
+  font-family: var(--font-jetbrains);
+  font-size: 0.72rem;
+}
+
+.groove-line {
+  height: 1px;
+  background: var(--border-default);
+}
+
+/* Each local server: its name, whether it answers, its address, and under them the models it offers */
+.servers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.server {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 5px 12px;
+  align-items: baseline;
+}
+
+.server-name {
+  font-family: var(--font-plex);
+  font-stretch: var(--plex-width);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+}
+
+.server-url {
+  font-family: var(--font-jetbrains);
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.server .chips {
+  grid-column: 2;
 }

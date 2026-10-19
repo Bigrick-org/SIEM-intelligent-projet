@@ -1,9 +1,8 @@
 import type { MouseEvent } from 'react'
+import { formatNumber } from '../format.ts'
 import { useI18n } from '../i18n.ts'
-import { PAGES, pageHref, type Page } from '../pages/index.ts'
-import type { Theme } from '../theme.ts'
+import { FOOTER_PAGES, MENU_PAGES, pageHref, type Page } from '../pages/index.ts'
 import { Logo, MenuToggle } from './MenuToggle.tsx'
-import { SettingsMenu } from './SettingsMenu.tsx'
 
 interface SidePanelProps {
   current: Page
@@ -13,15 +12,12 @@ interface SidePanelProps {
   onClose: () => void
   // Total number of alerts, shown beside the page that lists them
   alertCount: number | undefined
-  theme: Theme
-  onThemeChange: (theme: Theme) => void
 }
 
-// The menu, from the top of the window to the bottom:
-// the logo and the button that hides the menu, one link per page, and the settings.
-// A line carved into the surface (.groove) separates the three parts.
-export function SidePanel({ current, onNavigate, onClose, alertCount, theme, onThemeChange }: SidePanelProps) {
-  const { t } = useI18n()
+// The menu, from the top of the window to the bottom: the logo and the button that hides the menu, one link per
+// page, and the settings. A line carved into the surface (.groove) separates the three parts.
+export function SidePanel({ current, onNavigate, onClose, alertCount }: SidePanelProps) {
+  const { lang, t } = useI18n()
 
   return (
     <aside className="side-panel" aria-label={t.menu}>
@@ -33,7 +29,7 @@ export function SidePanel({ current, onNavigate, onClose, alertCount, theme, onT
 
       <nav className="side-panel-body" aria-label={t.pagesLabel}>
         <h2 className="section-label">{t.menu}</h2>
-        {PAGES.map((page) => (
+        {MENU_PAGES.map((page) => (
           <a
             key={page.id}
             href={pageHref(page)}
@@ -46,15 +42,29 @@ export function SidePanel({ current, onNavigate, onClose, alertCount, theme, onT
               <span className="truncate">{t.pages[page.id]}</span>
             </span>
             {page.id === 'alerts' && (
-              <span className={alertCount === undefined ? 'menu-count show-if-slow' : 'menu-count'}>{alertCount ?? '–'}</span>
+              <span className={alertCount === undefined ? 'menu-count show-if-slow' : 'menu-count'}>{alertCount === undefined ? '–' : formatNumber(alertCount, lang)}</span>
             )}
-            {!page.ready && <span className="menu-tag">{t.comingSoon}</span>}
           </a>
         ))}
       </nav>
 
       <div className="groove" />
-      <SettingsMenu theme={theme} onThemeChange={onThemeChange} />
+      <div className="side-panel-footer">
+        {FOOTER_PAGES.map((page) => (
+          <a
+            key={page.id}
+            href={pageHref(page)}
+            className="menu-item"
+            aria-current={page.id === current.id ? 'page' : undefined}
+            onClick={onNavigate}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <page.icon size={17} stroke={1.75} className="shrink-0" />
+              <span className="truncate">{t.pages[page.id]}</span>
+            </span>
+          </a>
+        ))}
+      </div>
     </aside>
   )
 }
@@ -64,20 +74,17 @@ interface SideRailProps {
   // True while the full menu is open over the page (narrow screens)
   menuOpen: boolean
   onToggle: () => void
-  theme: Theme
-  onThemeChange: (theme: Theme) => void
 }
 
-// What is left of the menu once it is hidden: a narrow strip with the same three parts:
-// the logo, the icon of each page, and the settings, whose menu opens beside the strip.
-// No button brings the menu back: a click anywhere on the strip does, as its resize pointer says.
-// The logo is that same click for the keyboard: a button named "show the menu".
-export function SideRail({ current, menuOpen, onToggle, theme, onThemeChange }: SideRailProps) {
+// What is left of the menu once it is hidden: a narrow strip with the same three parts, the logo, the icon of
+// each page, and the settings. No button brings the menu back: a click anywhere on the strip does, as its resize
+// pointer says. The logo is that same click for the keyboard: a button named "show the menu".
+export function SideRail({ current, menuOpen, onToggle }: SideRailProps) {
   const { t } = useI18n()
 
-  // A click on a page or in the settings does what it says: only the strip itself brings the menu back
+  // A click on a page does what it says: only the strip itself brings the menu back
   function onStripClick(event: MouseEvent<HTMLDivElement>) {
-    if (!(event.target as Element).closest('a, button, .settings-menu')) onToggle()
+    if (!(event.target as Element).closest('a, button')) onToggle()
   }
 
   return (
@@ -95,7 +102,7 @@ export function SideRail({ current, menuOpen, onToggle, theme, onThemeChange }: 
       <div className="groove" />
 
       <nav className="side-rail-pages" aria-label={t.pagesLabel}>
-        {PAGES.map((page) => (
+        {MENU_PAGES.map((page) => (
           <a
             key={page.id}
             href={pageHref(page)}
@@ -110,7 +117,20 @@ export function SideRail({ current, menuOpen, onToggle, theme, onThemeChange }: 
       </nav>
 
       <div className="groove" />
-      <SettingsMenu compact theme={theme} onThemeChange={onThemeChange} />
+      <div className="side-rail-footer">
+        {FOOTER_PAGES.map((page) => (
+          <a
+            key={page.id}
+            href={pageHref(page)}
+            className="rail-item"
+            aria-current={page.id === current.id ? 'page' : undefined}
+            aria-label={t.pages[page.id]}
+            title={t.pages[page.id]}
+          >
+            <page.icon size={18} stroke={1.75} />
+          </a>
+        ))}
+      </div>
     </div>
   )
 }

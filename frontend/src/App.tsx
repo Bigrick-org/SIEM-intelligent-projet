@@ -1,10 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { fetchStats } from './api.ts'
 import { SidePanel, SideRail } from './components/SidePanel.tsx'
-import { useCurrentPage } from './pages/index.ts'
+import { useCurrentPage, useOpenAlert, useOpenIncident, useOpenReport, type PageId } from './pages/index.ts'
+import { AlertDetailPage } from './pages/AlertDetailPage.tsx'
 import { AlertsPage } from './pages/AlertsPage.tsx'
-import { PlaceholderPage } from './pages/PlaceholderPage.tsx'
+import { DashboardPage } from './pages/DashboardPage.tsx'
+import { DetectionPage } from './pages/DetectionPage.tsx'
+import { IncidentDetailPage } from './pages/IncidentDetailPage.tsx'
+import { IncidentsPage } from './pages/IncidentsPage.tsx'
+import { JournalPage } from './pages/JournalPage.tsx'
+import { ReportPage } from './pages/ReportPage.tsx'
+import { ReportsPage } from './pages/ReportsPage.tsx'
+import { SettingsPage } from './pages/SettingsPage.tsx'
 import { useTheme } from './theme.ts'
 import { useMediaQuery } from './useMediaQuery.ts'
 
@@ -15,8 +23,31 @@ const WIDE_SCREEN = '(min-width: 768px)'
 
 // The frame of the application: the menu, and beside it the page picked in the menu
 export default function App() {
-  const { theme, setTheme } = useTheme()
+  // Keeps the theme chosen on the Settings page applied to the page
+  useTheme()
   const current = useCurrentPage()
+  const openAlert = useOpenAlert()
+  const openIncident = useOpenIncident()
+  const openReport = useOpenReport()
+  // The item open over the list of the page shown: an alert, an incident, a report
+  const openItems: Partial<Record<PageId, number | null>> = { alerts: openAlert, incidents: openIncident, reports: openReport }
+  const openItem = openItems[current.id] ?? null
+
+  // Opening an item shows the top of its page; closing it returns to where the list was.
+  // The place is noted while the list is shown: once an item opens, the list is hidden and the page is shorter.
+  const listScroll = useRef(0)
+  useEffect(() => {
+    if (openItem !== null) {
+      window.scrollTo({ top: 0 })
+      return
+    }
+    window.scrollTo({ top: listScroll.current })
+    const note = () => {
+      listScroll.current = window.scrollY
+    }
+    window.addEventListener('scroll', note, { passive: true })
+    return () => window.removeEventListener('scroll', note)
+  }, [openItem])
 
   // On a wide screen the side panel sits beside the content and starts open.
   // On a narrow one it covers the page, so it starts closed. Each layout keeps its own state.
@@ -46,13 +77,7 @@ export default function App() {
       </svg>
 
       {(!panelOpen || !wide) && (
-        <SideRail
-          current={current}
-          menuOpen={panelOpen}
-          onToggle={() => setPanelOpen(!panelOpen)}
-          theme={theme}
-          onThemeChange={setTheme}
-        />
+        <SideRail current={current} menuOpen={panelOpen} onToggle={() => setPanelOpen(!panelOpen)} />
       )}
       {panelOpen && (
         <>
@@ -62,18 +87,33 @@ export default function App() {
             onNavigate={() => setDrawerOpen(false)}
             onClose={() => setPanelOpen(false)}
             alertCount={stats.data?.total}
-            theme={theme}
-            onThemeChange={setTheme}
           />
         </>
       )}
 
       <main className="min-w-0 flex-1 space-y-3 p-3">
-        {current.id === 'alerts' ? (
-          <AlertsPage stats={stats.data} refreshMs={REFRESH_MS} />
-        ) : (
-          <PlaceholderPage key={current.id} page={current} />
+        {current.id === 'alerts' && (
+          <>
+            {/* Hidden rather than removed while an alert is open, so its filters and its page are kept */}
+            <div className="space-y-3" hidden={openAlert !== null}>
+              <AlertsPage stats={stats.data} refreshMs={REFRESH_MS} />
+            </div>
+            {openAlert !== null && <AlertDetailPage key={openAlert} alertId={openAlert} />}
+          </>
         )}
+        {current.id === 'incidents' && (
+          <>
+            <div className="space-y-3" hidden={openIncident !== null}>
+              <IncidentsPage />
+            </div>
+            {openIncident !== null && <IncidentDetailPage key={openIncident} incidentId={openIncident} />}
+          </>
+        )}
+        {current.id === 'reports' && (openReport !== null ? <ReportPage key={openReport} reportId={openReport} /> : <ReportsPage />)}
+        {current.id === 'dashboard' && <DashboardPage />}
+        {current.id === 'detection' && <DetectionPage />}
+        {current.id === 'journal' && <JournalPage />}
+        {current.id === 'settings' && <SettingsPage />}
       </main>
     </div>
   )

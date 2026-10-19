@@ -1,10 +1,9 @@
-import { IconCheck, IconChevronDown, IconFilterX } from '@tabler/icons-react'
+import { IconCheck, IconChevronDown, IconFilterX, IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { SEVERITIES, STATUSES, STATUS_ICONS } from '../alertValues.ts'
 import { countOf, type AlertFilters, type Stats } from '../api.ts'
 import { useI18n } from '../i18n.ts'
-
-type FilterKey = keyof AlertFilters
+import { MoreFilters } from './MoreFilters.tsx'
 
 interface Option {
   value: string
@@ -12,10 +11,14 @@ interface Option {
   count: number | undefined
   // Drawn before the label: the severity dot or the status icon
   mark?: ReactNode
+  // Greyed out, with the reason as its title
+  disabled?: boolean
+  title?: string
 }
 
 interface FilterChipProps {
-  filterKey: FilterKey
+  // Unique among the filters of the bar
+  filterKey: string
   label: string
   // Shown when the filter keeps every alert
   allLabel: string
@@ -23,12 +26,16 @@ interface FilterChipProps {
   value: string | undefined
   options: Option[]
   open: boolean
-  onOpenChange: (key: FilterKey | null) => void
+  onOpenChange: (key: string | null) => void
   onSelect: (value: string | undefined) => void
+  // Whether the list starts with the value that keeps everything, and whether each value shows its count
+  withAll?: boolean
+  showCounts?: boolean
 }
 
 // One filter: a button that reads "Sévérité : Toutes" and opens the list of its values
-function FilterChip({ filterKey, label, allLabel, total, value, options, open, onOpenChange, onSelect }: FilterChipProps) {
+export function FilterChip(props: FilterChipProps) {
+  const { filterKey, label, allLabel, total, value, options, open, onOpenChange, onSelect, withAll = true, showCounts = true } = props
   const { t } = useI18n()
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -40,7 +47,7 @@ function FilterChip({ filterKey, label, allLabel, total, value, options, open, o
     if (!open) return
 
     // The keyboard starts on the selected value, or on the first one
-    const items = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
+    const items = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]:not(:disabled)') ?? [])]
     const start = items.find((item) => item.getAttribute('aria-checked') === 'true') ?? items[0]
     start?.focus()
 
@@ -57,7 +64,7 @@ function FilterChip({ filterKey, label, allLabel, total, value, options, open, o
   }
 
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+    const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]:not(:disabled)')]
     const index = items.indexOf(document.activeElement as HTMLElement)
     const moves: Record<string, number> = {
       ArrowDown: (index + 1) % items.length,
@@ -76,7 +83,7 @@ function FilterChip({ filterKey, label, allLabel, total, value, options, open, o
     }
   }
 
-  function renderOption(optionValue: string | undefined, optionLabel: string, count: number | undefined, mark?: ReactNode) {
+  function renderOption(optionValue: string | undefined, optionLabel: string, count: number | undefined, option?: Option) {
     const checked = optionValue === value
     return (
       <button
@@ -85,17 +92,19 @@ function FilterChip({ filterKey, label, allLabel, total, value, options, open, o
         role="menuitemradio"
         aria-checked={checked}
         className="menu-item"
+        disabled={option?.disabled}
+        title={option?.title}
         onClick={() => {
           onSelect(optionValue)
           close()
         }}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          {mark}
+          {option?.mark}
           <span className="truncate">{optionLabel}</span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="menu-count">{count ?? '–'}</span>
+          {showCounts && <span className="menu-count">{count ?? '–'}</span>}
           <IconCheck size={14} stroke={2} className={checked ? '' : 'invisible'} />
         </span>
       </button>
@@ -124,11 +133,27 @@ function FilterChip({ filterKey, label, allLabel, total, value, options, open, o
 
       {open && (
         <div ref={menuRef} id={menuId} className="filter-menu" role="menu" aria-label={label} onKeyDown={onMenuKeyDown}>
-          {renderOption(undefined, allLabel, total)}
-          {options.map((option) => renderOption(option.value, option.label, option.count, option.mark))}
+          {withAll && renderOption(undefined, allLabel, total)}
+          {options.map((option) => renderOption(option.value, option.label, option.count, option))}
         </div>
       )}
     </div>
+  )
+}
+
+// A filter set by the link that led here (the alerts of an incident, those to check): it shows as set, and its cross
+// removes it
+export function LinkedFilter({ label, value, onRemove }: { label: string; value: string; onRemove: () => void }) {
+  const { t } = useI18n()
+  return (
+    <button type="button" className="filter-chip" data-active="true" title={t.removeFilter} onClick={onRemove}>
+      <span>
+        {label}
+        {t.filterSeparator}
+        <strong>{value}</strong>
+      </span>
+      <IconX size={13} stroke={2} />
+    </button>
   )
 }
 
@@ -142,16 +167,22 @@ interface FilterBarProps {
 export function FilterBar({ stats, filters, onChange }: FilterBarProps) {
   const { t } = useI18n()
   // The filter whose list is open, if any: only one list is open at a time
-  const [openFilter, setOpenFilter] = useState<FilterKey | null>(null)
+  const [openFilter, setOpenFilter] = useState<string | null>(null)
   const hasFilters = Object.values(filters).some((value) => value !== undefined)
 
   // The values come from the lists below, so each one is valid for its filter
-  function select(key: FilterKey, value: string | undefined) {
+  function select(key: keyof AlertFilters, value: string | undefined) {
     onChange({ ...filters, [key]: value } as AlertFilters)
   }
 
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" role="group" aria-label={t.filters}>
+      {filters.incident !== undefined && (
+        <LinkedFilter label={t.filterIncident} value={t.incidents.number(filters.incident)} onRemove={() => select('incident', undefined)} />
+      )}
+      {filters.review && (
+        <LinkedFilter label={t.filterReview} value={t.reviewStates[filters.review]} onRemove={() => select('review', undefined)} />
+      )}
       <FilterChip
         filterKey="severity"
         label={t.filterSeverity}
@@ -188,17 +219,18 @@ export function FilterBar({ stats, filters, onChange }: FilterBarProps) {
         onSelect={(value) => select('status', value)}
       />
       <FilterChip
-        filterKey="attack_type"
-        label={t.filterAttackType}
-        allLabel={t.allAttackTypes}
+        filterKey="signature"
+        label={t.filterSignature}
+        allLabel={t.allSignatures}
         total={stats?.total}
-        value={filters.attack_type}
-        // The names of the attacks come from the data set and are the same in every language
-        options={(stats?.by_attack_type ?? []).map((type) => ({ value: type.name, label: type.name, count: type.count }))}
-        open={openFilter === 'attack_type'}
+        value={filters.signature}
+        // The signatures are the names of the rules of the sensor, the same in every language
+        options={(stats?.by_signature ?? []).map((item) => ({ value: item.name, label: item.name, count: item.count }))}
+        open={openFilter === 'signature'}
         onOpenChange={setOpenFilter}
-        onSelect={(value) => select('attack_type', value)}
+        onSelect={(value) => select('signature', value)}
       />
+      <MoreFilters filters={filters} onChange={onChange} open={openFilter === 'more'} onOpenChange={setOpenFilter} />
 
       {hasFilters && (
         <button type="button" className="text-btn" onClick={() => onChange({})}>

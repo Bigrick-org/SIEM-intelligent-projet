@@ -11,6 +11,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { STATUS_ICONS } from '../alertValues.ts'
 import { fetchAlerts, type AlertFilters, type Stats } from '../api.ts'
 import { useI18n } from '../i18n.ts'
+import { alertHref } from '../pages/index.ts'
+import { triageReason } from '../triageReasons.ts'
 import { FilterBar } from './FilterBar.tsx'
 import { GlowButton } from './GlowButton.tsx'
 
@@ -56,7 +58,7 @@ interface AlertsPanelProps {
 
 export function AlertsPanel(props: AlertsPanelProps) {
   const { stats, filters, onFiltersChange, page, onPageChange, refreshMs } = props
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
 
   const alerts = useQuery({
     queryKey: ['alerts', page, filters],
@@ -91,7 +93,7 @@ export function AlertsPanel(props: AlertsPanelProps) {
             <thead>
               <tr>
                 <th>{t.columns.detectedAt}</th>
-                <th>{t.columns.attackType}</th>
+                <th>{t.columns.signature}</th>
                 <th>{t.columns.severity}</th>
                 <th>{t.columns.confidence}</th>
                 <th className="text-right">{t.columns.port}</th>
@@ -101,14 +103,27 @@ export function AlertsPanel(props: AlertsPanelProps) {
             <tbody>
               {alerts.data.items.map((alert) => {
                 const StatusIcon = STATUS_ICONS[alert.status]
-                const percent = Math.round(alert.confidence * 100)
+                // A rule closed the alert before the model: there is no probability to show
+                const percent = alert.confidence === null ? null : Math.round(alert.confidence * 100)
                 const tone = { '--tone': `var(--severity-${alert.severity})` } as CSSProperties
                 return (
-                  <tr key={alert.id}>
+                  // The whole row opens the alert; its title is the link, for the keyboard and a new tab
+                  <tr
+                    key={alert.id}
+                    className="alert-row"
+                    onClick={(event) => {
+                      const target = event.target as Element
+                      if (!target.closest('a') && !window.getSelection()?.toString()) window.location.hash = alertHref(alert.id)
+                    }}
+                  >
                     <td className="font-mono text-[0.72rem] whitespace-nowrap text-text-secondary tabular-nums">
                       {formatDateTime(alert.detected_at)}
                     </td>
-                    <td className="font-medium whitespace-nowrap">{alert.attack_type}</td>
+                    <td className="max-w-[26rem] truncate font-medium">
+                      <a className="row-link" href={alertHref(alert.id)} title={alert.signature}>
+                        {lang === 'fr' ? alert.summary_fr : alert.summary_en}
+                      </a>
+                    </td>
                     <td>
                       <span className="severity">
                         <span className="severity-dot" style={tone} />
@@ -116,18 +131,23 @@ export function AlertsPanel(props: AlertsPanelProps) {
                       </span>
                     </td>
                     <td>
-                      <div className="flex items-center gap-2">
-                        <div className="meter">
-                          <span style={{ width: `${percent}%`, '--mix': `${meterMix(percent)}%` } as CSSProperties} />
+                      {percent === null ? (
+                        <span className="font-mono text-[0.74rem] text-text-tertiary">–</span>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <div className="meter">
+                            <span style={{ width: `${percent}%`, '--mix': `${meterMix(percent)}%` } as CSSProperties} />
+                          </div>
+                          <span className="font-mono text-[0.74rem] font-semibold tabular-nums">{t.percent(percent)}</span>
                         </div>
-                        <span className="font-mono text-[0.74rem] font-semibold tabular-nums">{t.percent(percent)}</span>
-                      </div>
+                      )}
                     </td>
                     <td className="text-right font-mono text-[0.72rem] text-text-secondary tabular-nums">
                       {alert.destination_port}
                     </td>
                     <td>
-                      <span className="status" data-status={alert.status}>
+                      {/* Why the triage escalated or closed it */}
+                      <span className="status" data-status={alert.status} title={triageReason(alert.triage_reason, lang)}>
                         <StatusIcon size={16} stroke={2} />
                         {t.status[alert.status]}
                       </span>

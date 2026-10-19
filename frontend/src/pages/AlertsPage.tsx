@@ -1,9 +1,10 @@
 import { IconAlertOctagon, IconBellRinging, IconEyeCheck, IconShieldCheck, type TablerIcon } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { countOf, type AlertFilters, type Stats } from '../api.ts'
 import { AlertsPanel } from '../components/AlertsPanel.tsx'
 import { StatTile } from '../components/StatTile.tsx'
 import { useI18n } from '../i18n.ts'
+import { alertsHref, linkedAlertFilters, navigate, rememberList, useHash } from './index.ts'
 
 // The four tiles above the table, in the order they are shown. Each one is a view of the alerts:
 // what nobody has looked at yet, what is urgent, what someone is working on, and what is dealt with.
@@ -19,6 +20,14 @@ const TILE_ICONS: Record<Tile, TablerIcon> = {
   closed: IconShieldCheck,
 }
 
+// The colour of what each tile counts, the same as everywhere: the states of an alert, the critical severity
+const TILE_TONES: Record<Tile, string> = {
+  new: 'var(--chart-escalated)',
+  critical: 'var(--severity-critical)',
+  acknowledged: 'var(--status-acknowledged)',
+  closed: 'var(--chart-rules)',
+}
+
 // The filter each tile applies
 const TILE_FILTERS: Record<Tile, AlertFilters> = {
   critical: { severity: 'critical' },
@@ -30,8 +39,9 @@ const TILE_FILTERS: Record<Tile, AlertFilters> = {
 // The tile whose view the table shows, if any.
 // A tile is selected only when its filter is the single one applied, so two tiles are never selected together.
 // Without a filter, with another filter, or with a combination made above the table, no tile is selected.
+// The order of the list is not a filter: a tile stays selected whatever the order.
 function selectedTile(filters: AlertFilters): Tile | null {
-  const applied = Object.values(filters).filter((value) => value !== undefined).length
+  const applied = Object.entries(filters).filter(([key, value]) => key !== 'sort' && value !== undefined).length
   if (applied !== 1) return null
   if (filters.severity === 'critical') return 'critical'
   if (filters.status === 'new') return 'new'
@@ -47,8 +57,27 @@ interface AlertsPageProps {
 
 export function AlertsPage({ stats, refreshMs }: AlertsPageProps) {
   const { t } = useI18n()
-  const [filters, setFilters] = useState<AlertFilters>({})
+  const hash = useHash()
+  // The address can set the filters other pages link to: "#/alertes?incident=12", "#/alertes?review=waiting",
+  // "#/alertes?signature=..." 
+  const [filters, setFilters] = useState<AlertFilters>(() => ({ ...linkedAlertFilters(hash) }))
   const [page, setPage] = useState(0)
+
+  // A new address of the list sets those filters again; the address of an alert open over the list changes nothing
+  const [seenHash, setSeenHash] = useState(hash)
+  const linked = linkedAlertFilters(hash)
+  if (linked && hash !== seenHash) {
+    setSeenHash(hash)
+    if (linked.incident !== filters.incident || linked.review !== filters.review || linked.signature !== filters.signature) {
+      setFilters({ ...filters, incident: linked.incident, review: linked.review, signature: linked.signature })
+      setPage(0)
+    }
+  }
+
+  // The key back from an alert returns to the list with its filters
+  useEffect(() => {
+    if (linkedAlertFilters(hash)) rememberList('alerts', hash)
+  }, [hash])
 
   const tile = selectedTile(filters)
 
@@ -63,11 +92,14 @@ export function AlertsPage({ stats, refreshMs }: AlertsPageProps) {
   function changeFilters(next: AlertFilters) {
     setFilters(next)
     setPage(0)
+    // The address says the filters a link can set, so that back and reload keep them
+    navigate(alertsHref({ incident: next.incident, review: next.review, signature: next.signature }))
   }
 
-  // The view of a tile replaces the filters. A second click on the selected tile returns to all the alerts.
+  // The view of a tile replaces the filters, and keeps the order of the list. A second click on the selected tile
+  // returns to all the alerts.
   function selectTile(clicked: Tile) {
-    changeFilters(clicked === tile ? {} : TILE_FILTERS[clicked])
+    changeFilters({ sort: filters.sort, ...(clicked === tile ? {} : TILE_FILTERS[clicked]) })
   }
 
   return (
@@ -79,6 +111,8 @@ export function AlertsPage({ stats, refreshMs }: AlertsPageProps) {
               key={name}
               label={t.tiles[name].label}
               value={counts[name]}
+              total={stats?.total}
+              tone={TILE_TONES[name]}
               icon={TILE_ICONS[name]}
               active={tile === name}
               hint={t.tiles[name].hint}
