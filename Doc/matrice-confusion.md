@@ -1,6 +1,29 @@
+<a id="english"></a>
+[English](#english) · [Français](#français)
+
+# Binary confusion matrix
+
+`train_threat_detection.py` groups the predictions of the flow detector (XGBoost) into two classes, then `confusion_matrix.py` displays a 2 × 2 heat map.
+
+`BENIGN` stays `BENIGN`. Any other value of `Label` becomes `ATTACK`.
+
+Each square is the number of logs in the test set. The row is the actual class. The column is the class predicted by the model. A darker blue means more logs. The colour scale follows these numbers.
+
+|  | Predicted Normal traffic | Predicted Attack |
+| --- | --- | --- |
+| **Actual Normal traffic** | Normal traffic that the model recognized as normal | Normal traffic that the model recognized as an attack |
+| **Actual Attack** | Attacks that the model recognized as normal | Attacks that the model recognized as attacks |
+
+The top-left square and the bottom-right square are the correct predictions. The top-right square is a false alarm. The bottom-left square is a missed attack.
+
+---
+
+<a id="français"></a>
+[English](#english) · [Français](#français)
+
 # Matrice de confusion binaire
 
-`train_threat_detection.py` regroupe les prédictions de `HistGradientBoostingClassifier` en deux classes, puis `confusion_matrix.py` affiche une carte de chaleur 2 × 2.
+`train_threat_detection.py` regroupe les prédictions du détecteur de flux (XGBoost) en deux classes, puis `confusion_matrix.py` affiche une carte de chaleur 2 × 2.
 
 `BENIGN` reste `BENIGN`. Toute autre valeur de `Label` devient `ATTACK`.
 
