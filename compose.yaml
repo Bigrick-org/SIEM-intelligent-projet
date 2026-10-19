@@ -1,0 +1,245 @@
+# The project in Linux containers, run from the project folder as it is on the host. See Doc/docker.md.
+#
+#   docker compose up --build                 the dashboard alone: http://localhost:5173
+#   docker compose --profile siem up --build  with the simulated company: its SIEM (Wazuh) and the alert stream
+#
+# The simulated company and the stream are described in Doc/flux-alertes.md.
+
+services:
+  # The harness: the API (FastAPI) and, when the SIEM runs, the read-only connector that pulls its alerts.
+  # Also runs the Python scripts: docker compose run --rm api python -m ml.flows.build_dataset
+  api:
+    build: .
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir backend
+    environment:
+      # A folder of Windows or macOS mounted in a container does not report its changes: the reload checks for them
+      WATCHFILES_FORCE_POLLING: "true"
+      # Where the connector reads the alerts of the SIEM. Without the siem profile it is unreachable and the
+      # dashboard shows the alerts already received.
+      WAZUH_INDEXER_URL: https://wazuh.indexer:9200
+      WAZUH_INDEXER_CA: /app/siem/wazuh/certs/root-ca.pem
+      # A user of the SIEM that can only read (see Doc/flux-alertes.md)
+      WAZUH_INDEXER_USER: readall
+      WAZUH_INDEXER_PASSWORD: readall
+      # The data set, for label_alerts.py (see Doc/flux-alertes.md)
+      CIC_DIR: /cic
+      # The language models (see Doc/assistant.md). LLM_PROVIDER: the local server a tier uses unless it names
+      # another, lmstudio (LM Studio, on the host) or ollama (the ollama service, or Ollama on the host with
+      # OLLAMA_URL). The Settings page of the dashboard changes all of this without a restart.
+      LLM_PROVIDER: ${LLM_PROVIDER:-lmstudio}
+      LLM_TIER2_MODEL: ${LLM_TIER2_MODEL:-}
+      LLM_TIER3_MODEL: ${LLM_TIER3_MODEL:-}
+      # lmstudio, ollama or anthropic, per tier; a key of the Claude API, or none and the Settings page sets one
+      LLM_TIER2_PROVIDER: ${LLM_TIER2_PROVIDER:-}
+      LLM_TIER3_PROVIDER: ${LLM_TIER3_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # How much a thinking model reasons before it answers (backend/llm.py): none, low, medium, high, or default
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-none}
+      LMSTUDIO_URL: ${LMSTUDIO_URL:-http://host.docker.internal:1234/v1}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434/v1}
+      # The alerts of the dashboard and what the analysts did with them (backend/db.py), in a volume of Docker
+      # rather than in the project folder. A folder of Windows or macOS mounted in a container is slow for a
+      # database, and the programs of the host do not see its locks: opening it from the host while the API
+      # writes can corrupt it.
+      ALERTS_DB: /var/lib/harness/alerts.sqlite
+    # The host, as seen from the container (Docker Desktop names it already; Docker on Linux needs this line)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - ${CIC_DIR:-../CIC-IDS-2017}:/cic:ro
+      - harness-data:/var/lib/harness
+
+  # The interface (Vite and React)
+  web:
+    image: node:24-slim
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      API_URL: http://api:8000
+      USE_POLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # The packages of the container stay in a volume of their own. Those of the host folder are built for its
+      # system (Windows, macOS) and do not run on Linux.
+      - web-node-modules:/app/node_modules
+    depends_on:
+      - api
+
+  # Ollama, the other server of language models, on the graphics card: docker compose --profile ollama up
+  # Its models are downloaded with: docker compose exec ollama ollama pull <model> (see Doc/assistant.md)
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ---- The simulated company: a network sensor (Suricata) and a SIEM (Wazuh).
+  #      The harness only reads the alerts of the SIEM; it changes nothing in it.
+
+  # Suricata reads the CIC-IDS-2017 captures once and writes the alerts of each day in data/suricata.
+  # Started on demand: docker compose run --rm suricata
+  suricata:
+    image: jasonish/suricata:8.0.7
+    profiles: [tools]
+    command: python3 /siem/process_pcaps.py
+    volumes:
+      - ./siem/suricata:/siem:ro
+      # The folder of the data set, outside the project (see Doc/flux-alertes.md)
+      - ${CIC_DIR:-../CIC-IDS-2017}/PCAPs:/pcaps:ro
+      - ./data/suricata:/out
+      - suricata-rules:/var/lib/suricata
+
+  # Sends the alerts written by Suricata to the SIEM as if the sensor were watching the network now:
+  # in the order of the capture, at REPLAY_SPEED times the real pace (see siem/replay_alerts.py)
+  replay:
+    build: .
+    profiles: [siem]
+    command: python siem/replay_alerts.py
+    environment:
+      REPLAY_SPEED: ${REPLAY_SPEED:-60}
+      REPLAY_MAX_RATE: ${REPLAY_MAX_RATE:-50}
+      REPLAY_FROM: ${REPLAY_FROM:-}
+    volumes:
+      - .:/app
+      - alert-stream:/stream
+    depends_on:
+      - wazuh.manager
+
+  # Makes the certificates of the Wazuh components, once, in siem/wazuh/certs (kept out of Git).
+  # Each component mounts that whole folder: a single file mounted before it exists would become an empty folder.
+  wazuh-certs:
+    image: wazuh/wazuh-certs-generator:0.0.4
+    profiles: [siem]
+    # The generator gives the files to the users of the containers (chown). In a folder of Windows the owner does not
+    # change, so the files are made readable by all instead: they never leave the machine.
+    entrypoint: ["sh", "-c", "test -f /certificates/root-ca.pem && echo 'Certificates already made' || /entrypoint.sh; chmod 755 /certificates && chmod 644 /certificates/*"]
+    environment:
+      CERT_TOOL_VERSION: "4.14"
+    volumes:
+      - ./siem/wazuh/certs/:/certificates/
+      - ./siem/wazuh/certs.yml:/config/certs.yml:ro
+
+  # The Wazuh services below come from wazuh-docker 4.14.9 (single-node, Wazuh Inc., GPLv2). The passwords are the
+  # demonstration ones of that project: this stack only runs on the machine, with simulated data.
+  wazuh.manager:
+    image: wazuh/wazuh-manager:4.14.9
+    profiles: [siem]
+    hostname: wazuh.manager
+    restart: unless-stopped
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 655360, hard: 655360 }
+    environment:
+      INDEXER_URL: https://wazuh.indexer:9200
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: SecretPassword
+      FILEBEAT_SSL_VERIFICATION_MODE: full
+      SSL_CERTIFICATE_AUTHORITIES: /etc/ssl/wazuh/root-ca-manager.pem
+      SSL_CERTIFICATE: /etc/ssl/wazuh/wazuh.manager.pem
+      SSL_KEY: /etc/ssl/wazuh/wazuh.manager-key.pem
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: MyS3cr37P450r.*-
+    volumes:
+      - wazuh-api-configuration:/var/ossec/api/configuration
+      - wazuh-etc:/var/ossec/etc
+      - wazuh-logs:/var/ossec/logs
+      - wazuh-queue:/var/ossec/queue
+      - wazuh-var-multigroups:/var/ossec/var/multigroups
+      - wazuh-integrations:/var/ossec/integrations
+      - wazuh-active-response:/var/ossec/active-response/bin
+      - wazuh-agentless:/var/ossec/agentless
+      - wazuh-wodles:/var/ossec/wodles
+      - wazuh-filebeat-etc:/etc/filebeat
+      - wazuh-filebeat-var:/var/lib/filebeat
+      - ./siem/wazuh/certs:/etc/ssl/wazuh:ro
+      - ./siem/wazuh/wazuh_manager.conf:/wazuh-config-mount/etc/ossec.conf
+      # The alerts of the sensor, written by the replay service
+      - alert-stream:/var/log/suricata
+    depends_on:
+      wazuh-certs:
+        condition: service_completed_successfully
+      wazuh.indexer:
+        condition: service_started
+
+  wazuh.indexer:
+    image: wazuh/wazuh-indexer:4.14.9
+    profiles: [siem]
+    hostname: wazuh.indexer
+    restart: unless-stopped
+    environment:
+      OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    ports:
+      # Also reachable from the host, for an API started outside Docker (see Doc/flux-alertes.md)
+      - "9200:9200"
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+      - ./siem/wazuh/certs:/usr/share/wazuh-indexer/config/certs:ro
+      - ./siem/wazuh/wazuh.indexer.yml:/usr/share/wazuh-indexer/config/opensearch.yml
+      - ./siem/wazuh/internal_users.yml:/usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml
+    depends_on:
+      wazuh-certs:
+        condition: service_completed_successfully
+
+  # The interface of the SIEM itself: https://localhost:5601 (admin / SecretPassword)
+  wazuh.dashboard:
+    image: wazuh/wazuh-dashboard:4.14.9
+    profiles: [siem]
+    hostname: wazuh.dashboard
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    environment:
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: SecretPassword
+      WAZUH_API_URL: https://wazuh.manager
+      DASHBOARD_USERNAME: kibanaserver
+      DASHBOARD_PASSWORD: kibanaserver
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: MyS3cr37P450r.*-
+    volumes:
+      - ./siem/wazuh/certs:/usr/share/wazuh-dashboard/certs:ro
+      - ./siem/wazuh/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml
+      - ./siem/wazuh/wazuh.yml:/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml
+      - wazuh-dashboard-config:/usr/share/wazuh-dashboard/data/wazuh/config
+      - wazuh-dashboard-custom:/usr/share/wazuh-dashboard/plugins/wazuh/public/assets/custom
+    depends_on:
+      - wazuh.indexer
+      - wazuh.manager
+
+volumes:
+  harness-data:
+  web-node-modules:
+  ollama-models:
+  suricata-rules:
+  alert-stream:
+  wazuh-api-configuration:
+  wazuh-etc:
+  wazuh-logs:
+  wazuh-queue:
+  wazuh-var-multigroups:
+  wazuh-integrations:
+  wazuh-active-response:
+  wazuh-agentless:
+  wazuh-wodles:
+  wazuh-filebeat-etc:
+  wazuh-filebeat-var:
+  wazuh-indexer-data:
+  wazuh-dashboard-config:
+  wazuh-dashboard-custom:

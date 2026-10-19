@@ -1,0 +1,7 @@
+# Kept out of the image: the data and generated files, the environments of the host, and Git
+.git
+.venv
+__pycache__
+data
+models
+frontend

@@ -1,5 +1,14 @@
 .venv/
 __pycache__/
 
-# Données brutes et fichiers générés par read_csv.py (voir README)
+# Réglages de la machine (modèles, adresses, clés) : docker compose lit ce fichier, qui ne doit pas être versionné
+.env
+
+# Données brutes et fichiers générés par build_dataset.py (voir README)
 data/
+
+# Clés privées et certificats des composants Wazuh, créés sur chaque machine (voir Doc/flux-alertes.md)
+siem/wazuh/certs/
+
+# Modèles entraînés et résultats, recréés par les scripts
+models/
