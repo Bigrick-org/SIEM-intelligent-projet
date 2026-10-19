@@ -33,6 +33,7 @@ import json
 import random
 import re
 from collections import Counter
+from datetime import datetime
 from difflib import SequenceMatcher
 
 from backend import ai_analyst, assistant, incidents, second_opinion, summaries
@@ -49,10 +50,16 @@ INCIDENT_CASES = 12
 # Of each kind (attack, ordinary); with fewer than FEWEST_OPINION_CASES of either, the measure says nothing
 OPINION_CASES = 30
 FEWEST_OPINION_CASES = 5
+# An incident of one or two alerts gives an opinion nothing to rest on: "unsure" is the right answer, and no measure
+FEWEST_ALERTS_FOR_OPINION = 3
 # Of each kind of alert: escalated real, escalated benign, closed real (the misses), closed benign
 VERDICT_CASES = 20
 # The latest alerts the model decided, among which the cases are drawn
 VERDICT_POOL = 60000
+# The labels of CIC-IDS-2017 mark the attacker's flows: the victim's answers and the collateral traffic of the same
+# hour are labelled benign although they belong to the attack, and an analyst rightly calls them part of it. A
+# benign alert is a case only when its pair of machines exchanged no real alert within this many hours
+ATTACK_MARGIN_HOURS = 1
 PURPOSE = "evaluation"
 
 # What an assistant writes at the end of an answer instead of a last useful point
@@ -275,8 +282,8 @@ def opinion_cases():
     by_truth = {"attack": [], "ordinary": []}
     with connect() as connection:
         rows = connection.execute(
-            "SELECT * FROM incidents WHERE merged_into IS NULL AND alerts > 0 AND (kind = 'attack' OR alerts >= ?)"
-            " ORDER BY id", [incidents.SMALLEST_TO_NAME]).fetchall()
+            "SELECT * FROM incidents WHERE merged_into IS NULL AND alerts >= ? AND (kind = 'attack' OR alerts >= ?)"
+            " ORDER BY id", [FEWEST_ALERTS_FOR_OPINION, incidents.SMALLEST_TO_NAME]).fetchall()
         for row in rows:
             real = labelled = 0
             for alert in connection.execute(
@@ -327,23 +334,40 @@ def evaluate_second_opinion(models):
 
 # ---- The verdicts
 
+def hour_of(event_time):
+    return int(datetime.fromisoformat(event_time).timestamp() // 3600)
+
+
 def verdict_cases():
     """Alerts the model decided whose labels are known: escalated, real and benign, and closed, real (the misses of
-    the triage) and benign; a fixed draw of up to VERDICT_CASES of each among the latest VERDICT_POOL"""
+    the triage) and benign; a fixed draw of up to VERDICT_CASES of each among the latest VERDICT_POOL. A benign alert
+    whose pair of machines exchanged real alerts within ATTACK_MARGIN_HOURS is part of an attack: it is no case"""
     known = labels()
-    groups = {("escalate", True): [], ("escalate", False): [], ("close", True): [], ("close", False): []}
+    pool = []
     with connect() as connection:
         for row in connection.execute(
                 "SELECT id, event_time, signature_id, src_ip, src_port, dest_ip, destination_port, triage_action FROM alerts"
                 " WHERE triage_tier = 'model' ORDER BY id DESC LIMIT ?", [VERDICT_POOL]):
             label = label_of(known, row)
             if label is not None:
-                groups[(row["triage_action"], label != BENIGN)].append(row["id"])
+                pool.append((row, label != BENIGN))
+    attacked = {(frozenset((row["src_ip"], row["dest_ip"])), hour_of(row["event_time"])) for row, real in pool if real}
+    groups = {("escalate", True): [], ("escalate", False): [], ("close", True): [], ("close", False): []}
+    near_attacks = 0
+    for row, real in pool:
+        if not real:
+            pair, hour = frozenset((row["src_ip"], row["dest_ip"])), hour_of(row["event_time"])
+            if any((pair, hour + offset) in attacked for offset in range(-ATTACK_MARGIN_HOURS, ATTACK_MARGIN_HOURS + 1)):
+                near_attacks += 1
+                continue
+        groups[(row["triage_action"], real)].append(row["id"])
     draw = random.Random(SEED)
     cases = []
     for (action, real), ids in groups.items():
         cases += [(alert_id, action, real) for alert_id in draw.sample(ids, min(VERDICT_CASES, len(ids)))]
-    return cases, {f"{action}_{'real' if real else 'benign'}": len(ids) for (action, real), ids in groups.items()}
+    pool_sizes = {f"{action}_{'real' if real else 'benign'}": len(ids) for (action, real), ids in groups.items()}
+    pool_sizes["benign_near_attacks"] = near_attacks
+    return cases, pool_sizes
 
 
 def evaluate_verdicts(models):
