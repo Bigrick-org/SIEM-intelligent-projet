@@ -1,7 +1,7 @@
 """
 Train a CIC-IDS-2017 threat detector from the SQLite flows table.
 
-The table is created by read_csv.py. Each row is one flow. The Label
+The table is created by build_dataset.py. Each row is one flow. The Label
 column is the class: BENIGN or the attack name.
 
 Reference : Attack Detection with CIC-IDS-2017
@@ -10,27 +10,23 @@ Reference : Attack Detection with CIC-IDS-2017
 """
 
 import sqlite3
-import time
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.linear_model import LogisticRegression, SGDClassifier
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
 
-from confusion_matrix import plot_confusion_matrix
+from ml.confusion_matrix import plot_confusion_matrix
 
-from build_dataset import DB_PATH, TABLE_NAME
+from ml.flows.build_dataset import BASE_DIR, DB_PATH, TABLE_NAME, normalize_labels
 
 LABEL = "Label"
-MODEL_PATH = Path("models") / "threat_detector.joblib"
-SCORES_PATH = Path("models") / "model_scores.csv"
+MODEL_PATH = BASE_DIR / "models" / "threat_detector.joblib"
+SCORES_PATH = BASE_DIR / "models" / "model_scores.csv"
 RANDOM_STATE = 42
 
 
@@ -44,6 +40,9 @@ def load_logs(db_path=DB_PATH, table_name=TABLE_NAME):
         logs = pd.read_sql_query(f'SELECT * FROM "{table_name}"', connection)
     if LABEL not in logs.columns:
         raise ValueError(f"The {table_name} table has no {LABEL} column.")
+    # A table built by the old read_csv.py still has "Web Attack � XSS".
+    # The labels are cleaned again so the model always predicts the names the dashboard uses.
+    logs[LABEL] = normalize_labels(logs[LABEL])
     return logs
 
 # Keep only the classes with at least 2 logs
@@ -141,7 +140,7 @@ def main():
             max_iter=200,
             random_state=RANDOM_STATE
         )
-    model.fit(x_train, y_train, sample_weight=sample_weight)
+    fit_model(model_name, model, x_train, y_train, sample_weight)
     y_pred = model.predict(x_test)
  
     # Keep BENIGN and change  all others to ATTACK
@@ -165,7 +164,7 @@ def main():
             class_weight="balanced_subsample",
             random_state=RANDOM_STATE,
         )
-    model.fit(x_train, y_train)
+    fit_model(model_name, model, x_train, y_train, sample_weight)
     save_model(model,MODEL_PATH.with_name(f"threat_detector_{model_name}.joblib"))
     scores.extend(score_model(model_name, model, x_test, y_test))
     save_scores(scores)

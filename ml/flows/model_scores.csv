@@ -1,0 +1,35 @@
+model;label;precision;recall;f1-score;support;accuracy;macro_f1;weighted_f1
+xgboost;BENIGN;1,00;1,00;1,00;419012;1,00;0,92;1,00
+xgboost;Bot;0,68;0,98;0,80;390;1,00;0,92;1,00
+xgboost;DDoS;1,00;1,00;1,00;25603;1,00;0,92;1,00
+xgboost;DoS GoldenEye;0,99;1,00;0,99;2057;1,00;0,92;1,00
+xgboost;DoS Hulk;1,00;1,00;1,00;34569;1,00;0,92;1,00
+xgboost;DoS Slowhttptest;0,98;1,00;0,99;1046;1,00;0,92;1,00
+xgboost;DoS slowloris;0,99;0,99;0,99;1077;1,00;0,92;1,00
+xgboost;FTP-Patator;1,00;1,00;1,00;1186;1,00;0,92;1,00
+xgboost;Heartbleed;1,00;1,00;1,00;2;1,00;0,92;1,00
+xgboost;Infiltration;0,88;1,00;0,93;7;1,00;0,92;1,00
+xgboost;PortScan;0,99;1,00;0,99;18139;1,00;0,92;1,00
+xgboost;SSH-Patator;1,00;1,00;1,00;644;1,00;0,92;1,00
+xgboost;Web Attack - Brute Force;0,77;0,82;0,79;294;1,00;0,92;1,00
+xgboost;Web Attack - Sql Injection;0,67;1,00;0,80;4;1,00;0,92;1,00
+xgboost;Web Attack - XSS;0,49;0,45;0,47;130;1,00;0,92;1,00
+xgboost;macro avg;0,90;0,95;0,92;504160;1,00;0,92;1,00
+xgboost;weighted avg;1,00;1,00;1,00;504160;1,00;0,92;1,00
+random_forest;BENIGN;1,00;1,00;1,00;419012;1,00;0,84;1,00
+random_forest;Bot;0,20;0,98;0,33;390;1,00;0,84;1,00
+random_forest;DDoS;1,00;1,00;1,00;25603;1,00;0,84;1,00
+random_forest;DoS GoldenEye;0,99;0,99;0,99;2057;1,00;0,84;1,00
+random_forest;DoS Hulk;0,99;1,00;1,00;34569;1,00;0,84;1,00
+random_forest;DoS Slowhttptest;0,99;1,00;0,99;1046;1,00;0,84;1,00
+random_forest;DoS slowloris;0,99;0,99;0,99;1077;1,00;0,84;1,00
+random_forest;FTP-Patator;1,00;1,00;1,00;1186;1,00;0,84;1,00
+random_forest;Heartbleed;1,00;0,50;0,67;2;1,00;0,84;1,00
+random_forest;Infiltration;1,00;1,00;1,00;7;1,00;0,84;1,00
+random_forest;PortScan;0,99;1,00;0,99;18139;1,00;0,84;1,00
+random_forest;SSH-Patator;1,00;1,00;1,00;644;1,00;0,84;1,00
+random_forest;Web Attack - Brute Force;0,77;0,74;0,75;294;1,00;0,84;1,00
+random_forest;Web Attack - Sql Injection;1,00;0,25;0,40;4;1,00;0,84;1,00
+random_forest;Web Attack - XSS;0,44;0,49;0,46;130;1,00;0,84;1,00
+random_forest;macro avg;0,89;0,86;0,84;504160;1,00;0,84;1,00
+random_forest;weighted avg;1,00;1,00;1,00;504160;1,00;0,84;1,00

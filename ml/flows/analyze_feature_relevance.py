@@ -13,7 +13,7 @@ infinity or a missing value (same rule as build_dataset.py), then reports:
 import numpy as np
 import pandas as pd
 
-from build_dataset import DATA_DIR, drop_invalid_rows, find_files, read_raw_csv
+from ml.flows.build_dataset import DATA_DIR, drop_invalid_rows, find_files, read_raw_csv
 
 # Columns compared because the feature list describes them as the same quantity (see Doc/CIC-IDS-2017-definition-colonnes.md)
 EQUAL_PAIRS = [

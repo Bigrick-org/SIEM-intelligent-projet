@@ -10,7 +10,7 @@ import sqlite3
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from build_dataset import DB_PATH, TABLE_NAME
+from ml.flows.build_dataset import DB_PATH, TABLE_NAME
 
 TARGET_COLUMN = "Label"
 

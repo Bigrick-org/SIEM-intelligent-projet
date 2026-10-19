@@ -15,7 +15,8 @@ import pandas as pd
 import numpy as np
 import time
 
-BASE_DIR = Path(__file__).parent
+# The folder of the project: this file is in ml/flows/
+BASE_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = BASE_DIR / "data" / "CIC-IDS-2017"
 DB_PATH = BASE_DIR / "data" / "cic_ids_2017.sqlite"
 CSV_PATH = BASE_DIR / "data" / "cic_ids_2017_nettoye.csv"
@@ -40,14 +41,19 @@ IRRELEVANT_COLUMNS = [
 ]
 
 def find_files(data_dir):
-    ##return sorted(Path(data_dir).glob("*.csv"))
-    return sorted(data_dir.glob("*.csv"))
+    return sorted(Path(data_dir).glob("*.csv"))
 
-def read_raw_csv(file):
+def read_raw_csv(file, columns=None):
     """
-    Read one raw CSV file and strip the spaces around the column names
+    Read one raw CSV file and strip the spaces around the column names.
+    columns: read only these columns (names without their spaces), to save memory.
+    One file of GeneratedLabelledFlows is in Windows-1252 rather than UTF-8: it is read as such.
     """
-    data = pd.read_csv(file, low_memory=False)
+    usecols = (lambda name: name.strip() in columns) if columns else None
+    try:
+        data = pd.read_csv(file, low_memory=False, usecols=usecols)
+    except UnicodeDecodeError:
+        data = pd.read_csv(file, low_memory=False, usecols=usecols, encoding="cp1252")
     data.columns = data.columns.str.strip()
     return data
 
