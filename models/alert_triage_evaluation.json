@@ -1,0 +1,67 @@
+{
+ "random_test": {
+  "alerts": 16089,
+  "real_escalated": 1.0,
+  "false_alarms_closed": 0.8926104249528993
+ },
+ "unseen_days": [
+  {
+   "day": "Friday-WorkingHours",
+   "alerts": 12355,
+   "real": 1119,
+   "real_escalated": 0.967828418230563,
+   "false_alarms_closed": 0.8340156639373443,
+   "attacks": [
+    "Bot",
+    "DDoS",
+    "PortScan"
+   ]
+  },
+  {
+   "day": "Monday-WorkingHours",
+   "alerts": 9542,
+   "real": 0,
+   "real_escalated": null,
+   "false_alarms_closed": 0.9712848459442465,
+   "attacks": []
+  },
+  {
+   "day": "Thursday-WorkingHours",
+   "alerts": 32110,
+   "real": 24591,
+   "real_escalated": 1.0,
+   "false_alarms_closed": 0.9227290863146695,
+   "attacks": [
+    "Infiltration",
+    "Web Attack - Brute Force",
+    "Web Attack - Sql Injection",
+    "Web Attack - XSS"
+   ]
+  },
+  {
+   "day": "Tuesday-WorkingHours",
+   "alerts": 10585,
+   "real": 1558,
+   "real_escalated": 1.0,
+   "false_alarms_closed": 0.8802481444555224,
+   "attacks": [
+    "FTP-Patator",
+    "SSH-Patator"
+   ]
+  },
+  {
+   "day": "Wednesday-workingHours",
+   "alerts": 15851,
+   "real": 5404,
+   "real_escalated": 0.9761287934863064,
+   "false_alarms_closed": 0.8764238537379152,
+   "attacks": [
+    "DoS GoldenEye",
+    "DoS Hulk",
+    "DoS Slowhttptest",
+    "DoS slowloris",
+    "Heartbleed"
+   ]
+  }
+ ]
+}

@@ -1,5 +1,20 @@
 .venv/
 __pycache__/
 
-# Données brutes et fichiers générés par read_csv.py (voir README)
+# Réglages de la machine (modèles, adresses, clés) : docker compose lit ce fichier, qui ne doit pas être versionné
+.env
+
+# Données brutes et fichiers générés par build_dataset.py (voir README)
 data/
+
+# Clés privées et certificats des composants Wazuh, créés sur chaque machine (voir Doc/flux-alertes.md)
+siem/wazuh/certs/
+
+# Modèles entraînés et résultats, recréés par les scripts. Le modèle du triage, ses comptes de signatures, son test
+# de référence et ses scores voyagent avec le dépôt, avec les verdicts qui l'ont réentraîné (Doc/flux-alertes.md)
+models/*
+!models/alert_triage.joblib
+!models/alert_triage_signatures.json
+!models/alert_triage_evaluation.json
+!models/alert_triage_scores.csv
+!models/verdicts.json
